@@ -1871,6 +1871,17 @@ html.no-intro .intro{display:none}
     return authRefresh().then(function(){ return auth.idToken; });
   }
 
+  /* ---------- رسالة واضحة لأي كتابة مرفوضة ---------- */
+  function dbErrMsg(err){
+    var who = authSignedIn() ? ('الحساب: ' + (auth.email || '؟')) : 'انت مش مسجّل دخول';
+    if (err && err.message === 'NO_AUTH') return 'لازم تدخل بحساب المتجر الأول — من كارت «الداتابيز» فوق';
+    if (err && (err.status === 401 || err.status === 403)){
+      return 'الداتابيز رفضت الكتابة (' + err.status + ') — ' + who
+        + '. قواعد فايربيس مش سامحة للحساب ده يكتب في المكان ده.';
+    }
+    return 'مش عارف أكتب في الداتابيز دلوقتي — جرّب تاني لما النت يرجع';
+  }
+
   /* ---------- كتابة بصلاحية الدخول ---------- */
   function kbTxt(n){
     n = Math.max(0, Math.round(toNum(n)));
@@ -2112,9 +2123,7 @@ html.no-intro .intro{display:none}
       DB.pushing = false;
       DB.online = false;
       DB.checked = true;
-      DB.errMsg = (err && (err.status === 401 || err.status === 403))
-        ? 'مفيش صلاحية للكتابة في الداتابيز — اتأكد إنك داخل بحساب المتجر'
-        : '';
+      DB.errMsg = (err && (err.status === 401 || err.status === 403)) ? dbErrMsg(err) : '';
       dbStatus();
       if (done) done(false, err || {});
     });
@@ -2162,8 +2171,8 @@ html.no-intro .intro{display:none}
       toast('اتنشر ✓ التغيير بقى على الموقع');
     }, function(err){
       if (btn){ btn.disabled = false; btn.textContent = label; }
-      toast(err && (err.status === 401 || err.status === 403)
-        ? 'مفيش صلاحية للنشر — اتأكد إنك داخل بحساب المتجر'
+      toast((err && (err.status === 401 || err.status === 403)) || (err && err.message === 'NO_AUTH')
+        ? dbErrMsg(err)
         : 'النشر متمّش — التغيير محفوظ على الجهاز، جرّب تاني لما النت يرجع');
     });
   }
@@ -2194,8 +2203,8 @@ html.no-intro .intro{display:none}
       if (info && info.busy){ toast('بينشر دلوقتي — استنى لحظة وجرّب تاني'); return; }
       if (info && info.guard) return;   /* الرسالة طلعت خلاص من الحماية */
       if (info && info.big) return;     /* الرسالة طلعت من الحماية */
-      toast(info && (info.status === 401 || info.status === 403)
-        ? 'مفيش صلاحية للنشر — اتأكد إنك داخل بحساب المتجر'
+      toast((info && (info.status === 401 || info.status === 403)) || (info && info.message === 'NO_AUTH')
+        ? dbErrMsg(info)
         : 'النشر متمّش — التعديل محفوظ على الجهاز، جرّب تاني لما النت يرجع');
     });
   }
@@ -2401,9 +2410,8 @@ html.no-intro .intro{display:none}
     if (cl) cl.hidden = !(ordersCache && ordersCache.length);
   }
   function ordErr(err){
-    return (err && (err.status === 401 || err.status === 403))
-      ? 'مفيش صلاحية — اتأكد إنك داخل بحساب المتجر'
-      : 'مش عارف أحفظ التغيير دلوقتي، جرّب تاني لما النت يرجع';
+    if ((err && (err.status === 401 || err.status === 403)) || (err && err.message === 'NO_AUTH')) return dbErrMsg(err);
+    return 'مش عارف أحفظ التغيير دلوقتي، جرّب تاني لما النت يرجع';
   }
 
   function ordersListHTML(){
@@ -2459,13 +2467,37 @@ html.no-intro .intro{display:none}
     });
   }
 
+  /* ---------- اختبار الكتابة: بيقول بالعربي إذا كانت الداتابيز بتقبل ولا لأ ---------- */
+  function testWrite(btn){
+    if (!authSignedIn()){ toast('لازم تدخل بحساب المتجر الأول'); return; }
+    var lbl = btn ? btn.textContent : '';
+    if (btn){ btn.disabled = true; btn.textContent = 'بيجرّب…'; }
+    function done(msg){
+      if (btn){ btn.disabled = false; btn.textContent = lbl; }
+      toast(msg);
+    }
+    var path = '/store/products/store/_check.json';
+    dbWrite(path, 'PUT', { t: Date.now(), by: auth.email || '' }, false).then(function(){
+      return dbWrite(path, 'DELETE', null, false).then(function(){
+        done('الكتابة شغالة ✓ — الحساب: ' + (auth.email || '؟'));
+      }, function(){
+        done('كتبت ✓ بس المسح اترفض — الحساب: ' + (auth.email || '؟'));
+      });
+    }, function(err){
+      done(dbErrMsg(err));
+    });
+  }
+
   /* ---------- واجهة الدخول والأوردرات في اللوحة ---------- */
   function authCardHTML(){
     if (authSignedIn()){
       return '<div class="adm-card">'
         + '<h3>الداتابيز<em>' + esc(auth.email || '') + '</em></h3>'
         + '<p class="adm-help" style="margin:0 0 10px">انت مسجّل دخول. أي تعديل بيتحفظ على الجهاز على طول، ولما تدوس «نشر القطعة» بيطلع على النت وكل الناس تشوفه.</p>'
-        + '<button class="adm-btn ghost" type="button" data-act2="logout">خروج</button>'
+        + '<p class="adm-help" style="margin:0 0 10px"><b>الحساب اللي داخل بيه:</b> ' + esc(auth.email || '؟')
+        + (auth.uid ? ' · ' + esc(String(auth.uid).slice(0, 6)) + '…' : '') + '</p>'
+        + '<div class="ordbar"><button class="mini" type="button" data-act2="test-write">اختبر الكتابة</button></div>'
+        + '<button class="adm-btn ghost" type="button" data-act2="logout" style="margin-top:9px">خروج</button>'
         + '</div>';
     }
     return '<div class="adm-card">'
@@ -4835,6 +4867,7 @@ html.no-intro .intro{display:none}
           toast(ordErr(err));
         });
       }
+      else if (act === 'test-write') testWrite(btn);
       else if (act === 'login') doLogin();
       else if (act === 'logout') doLogout();
       else if (act === 'ord-refresh') loadOrders();
