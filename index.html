@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F3EC">
-<meta name="habeb-build" content="2026-12-17.7">
+<meta name="habeb-build" content="2026-12-17.8">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2715%27%20fill%3D%27%2317130F%27%2F%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23FFF7F1%27%20stroke-width%3D%273.2%27%20stroke-linecap%3D%27round%27%20transform%3D%27translate%284.7%2C4.7%29%20scale%282.27%29%27%3E%3Cpath%20d%3D%27M4.4%205V19M10.4%205V19M4.4%2012H10.4M19.8%208.4C19.8%206%2017.8%204.8%2015.6%204.8C13.4%204.8%2011.6%206%2011.6%208.2C11.6%2010%2012.8%2011%2015%2011.8C17.4%2012.7%2019.8%2013.6%2019.8%2015.8C19.8%2018%2017.8%2019.2%2015.6%2019.2C13.4%2019.2%2011.4%2018%2011.4%2015.6%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <title>HABEB STORE | هدوم شتوية</title>
 <!--
@@ -1742,7 +1742,7 @@ html.no-intro .intro{display:none}
      ============================================================ */
   var FB_KEY = 'AIzaSyBNtYI4X3Ccs5ohTNXGmLoMzrgtcWx8bf8';   /* مفتاح الويب بتاع مشروع فايربيس (مش سر) */
 
-  var BUILD = '2026-12-17.7';   /* بيتغير مع كل نسخة — الصفحة بتقارنه باللي على السيرفر */
+  var BUILD = '2026-12-17.8';   /* بيتغير مع كل نسخة — الصفحة بتقارنه باللي على السيرفر */
   var DB = {
     base: 'https://habeb-2a788-default-rtdb.firebaseio.com',
     products: '/store/products.json',
@@ -1784,7 +1784,8 @@ html.no-intro .intro{display:none}
   }
 
   /* ---------- دخول المشرف ---------- */
-  var AUTH_KEY = 'kheet:auth';
+  var AUTH_KEY = 'habeb:auth';
+  var AUTH_OLD_KEY = 'kheet:auth';
   var authLastEmail = '';
   var auth = { email: '', uid: '', idToken: '', refreshToken: '', exp: 0 };
 
@@ -1792,6 +1793,10 @@ html.no-intro .intro{display:none}
     try { authLastEmail = localStorage.getItem('kheet:authEmail') || ''; } catch (e) {}
     try {
       var raw = localStorage.getItem(AUTH_KEY);
+      if (!raw){
+        var oldRaw = localStorage.getItem(AUTH_OLD_KEY);   /* نسخة قديمة من مفتاح تاني على نفس الدومين */
+        if (oldRaw){ raw = oldRaw; try { localStorage.setItem(AUTH_KEY, oldRaw); } catch (e2) {} }
+      }
       if (!raw) return;
       var o = JSON.parse(raw);
       if (o && typeof o === 'object'){
@@ -1810,6 +1815,7 @@ html.no-intro .intro{display:none}
   function authClear(){
     auth = { email: '', uid: '', idToken: '', refreshToken: '', exp: 0 };
     try { localStorage.removeItem(AUTH_KEY); } catch (e) {}
+    try { localStorage.removeItem(AUTH_OLD_KEY); } catch (e) {}
   }
   function authSignedIn(){ return !!(auth.refreshToken || auth.idToken); }
   function keyReady(){ return !!FB_KEY && FB_KEY.indexOf('__') !== 0; }
@@ -1871,9 +1877,89 @@ html.no-intro .intro{display:none}
   }
 
   function authToken(){
-    if (!authSignedIn()) return Promise.reject(new Error('NO_AUTH'));
+    if (!auth.idToken && !auth.refreshToken){
+      var e0 = new Error('NO_AUTH'); e0.code = 'NO_TOKEN';
+      return Promise.reject(e0);
+    }
     if (auth.idToken && (auth.exp - 60000) > Date.now()) return Promise.resolve(auth.idToken);
-    return authRefresh().then(function(){ return auth.idToken; });
+    return authRefresh().then(function(){
+      if (!auth.idToken){
+        var e1 = new Error('NO_AUTH'); e1.code = 'NO_TOKEN';
+        throw e1;
+      }
+      return auth.idToken;
+    }, function(err){
+      var e2 = new Error('NO_AUTH');
+      e2.code = 'REFRESH_FAILED';
+      e2.why = (err && err.message) ? String(err.message) : '';
+      throw e2;
+    });
+  }
+
+  /* بيتأكد إن التوكن اللي معانا فعلاً بتاع المشروع ده ولسه صالح */
+  function authLookup(){
+    if (!auth.idToken || !keyReady()) return Promise.reject(new Error('NO_TOKEN'));
+    return fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + encodeURIComponent(FB_KEY), {
+      method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idToken: auth.idToken })
+    }).then(function(r){
+      return r.json().catch(function(){ return null; }).then(function(j){
+        if (r.ok && j && j.users && j.users.length) return j.users[0];
+        var msg = (j && j.error && j.error.message) ? String(j.error.message) : ('HTTP ' + r.status);
+        var e = new Error(msg);
+        e.status = r.status;
+        throw e;
+      });
+    }, function(err){
+      var e3 = new Error((err && err.message) || 'NETWORK');
+      e3.network = true;
+      throw e3;
+    });
+  }
+
+  /* التوكن مش صالح: بنقفل الجلسة ونطلب دخول جديد بدل ما نبعت طلبات من غير توكن */
+  function forceRelogin(){
+    authClear();
+    ordersCache = null;
+    dbStatus();
+    try {
+      if (elAdmin && elAdmin.classList.contains('open')){ renderAdmin(); openGate(); }
+    } catch (e) {}
+  }
+
+  /* بيقول بالظبط إيه اللي حصل: مفيش توكن / تجديد فشل / توكن اتبعت واترفض / التوكن سليم والقواعد رفضت */
+  function explainFail(err){
+    if (err && (err.code === 'NO_TOKEN' || err.code === 'REFRESH_FAILED')){
+      var m0 = dbErrMsg(err);
+      showDbErr(m0);
+      forceRelogin();
+      return Promise.resolve(m0);
+    }
+    if (err && (err.status === 401 || err.status === 403)){
+      return authLookup().then(function(u){
+        err.tokenState = 'valid';
+        err.who = (u && u.email) || auth.email;
+        var m1 = dbErrMsg(err);
+        showDbErr(m1);
+        return m1;
+      }, function(e2){
+        if (e2 && e2.network){
+          err.tokenState = 'unknown';
+          var m3 = dbErrMsg(err);
+          showDbErr(m3);
+          return m3;
+        }
+        err.tokenState = 'invalid';
+        err.tokenWhy = (e2 && e2.message) ? String(e2.message) : '';
+        var m2 = dbErrMsg(err);
+        showDbErr(m2);
+        forceRelogin();
+        return m2;
+      });
+    }
+    var mx = dbErrMsg(err);
+    showDbErr(mx);
+    return Promise.resolve(mx);
   }
 
   /* ---------- رسالة واضحة لأي كتابة مرفوضة ---------- */
@@ -1881,14 +1967,25 @@ html.no-intro .intro{display:none}
   function isoLtr(t){ return '\u2066' + String(t == null ? '' : t) + '\u2069'; }
 
   function dbErrMsg(err){
-    var who = authSignedIn() ? (auth.email || '؟') : 'مفيش دخول';
+    var who = (err && err.who) || (authSignedIn() ? (auth.email || '؟') : 'مفيش دخول');
     var p = (err && err.path) ? String(err.path) : '';
-    var code = (err && err.status) ? String(err.status) : (err && err.message === 'NO_AUTH' ? 'مفيش دخول' : 'مفيش نت');
-    var head = (err && (err.status === 401 || err.status === 403))
-      ? 'مرفوض'
-      : (err && err.message === 'NO_AUTH' ? 'مفيش دخول' : 'فشل');
+    var pathBit = p ? (' — المسار: ' + isoLtr(p)) : '';
+    var tokBit = '';
+    if (err && err.code === 'NO_TOKEN') tokBit = ' — مفيش توكن محفوظ على الجهاز';
+    else if (err && err.code === 'REFRESH_FAILED') tokBit = ' — التوكن خلص وتجديده فشل' + (err.why ? ' (' + isoLtr(err.why) + ')' : '');
+    else if (err && err.tokLen) tokBit = ' — التوكن اتبعت (' + err.tokLen + ' حرف)';
+    else if (err && err.status) tokBit = ' — مفيش توكن اتبعت';
     var body = (err && err.msg) ? (' — رد فايربيس: ' + isoLtr(err.msg)) : '';
-    return head + ' (' + code + ')' + (p ? ' — المسار: ' + isoLtr(p) : '') + ' — الحساب: ' + isoLtr(who) + body;
+    var acc = ' — الحساب: ' + isoLtr(who);
+    if (err && err.code === 'NO_TOKEN') return 'مفيش توكن' + pathBit + tokBit + acc + ' — لازم تدخل تاني';
+    if (err && err.code === 'REFRESH_FAILED') return 'تجديد التوكن فشل' + pathBit + tokBit + acc + ' — لازم تدخل تاني';
+    if (err && (err.status === 401 || err.status === 403)){
+      if (err.tokenState === 'valid') return 'مرفوض (' + err.status + ')' + pathBit + tokBit + acc + body + ' — التوكن سليم، القواعد هي اللي رافضة الكتابة';
+      if (err.tokenState === 'invalid') return 'مرفوض (' + err.status + ')' + pathBit + tokBit + acc + body + ' — التوكن نفسه مش مقبول' + (err.tokenWhy ? ' (' + isoLtr(err.tokenWhy) + ')' : '') + ' — لازم تدخل تاني';
+      if (err.tokenState === 'unknown') return 'مرفوض (' + err.status + ')' + pathBit + tokBit + acc + body + ' — ومعرفتش أتحقق من التوكن (النت)';
+      return 'مرفوض (' + err.status + ')' + pathBit + tokBit + acc + body;
+    }
+    return 'فشل' + pathBit + tokBit + acc + body;
   }
 
   /* ---------- كتابة بصلاحية الدخول ---------- */
@@ -1899,10 +1996,12 @@ html.no-intro .intro{display:none}
   }
 
   function dbWrite(path, method, body, retried){
+    var tokLen = 0;
     function fail(r){
       var e = new Error('HTTP ' + r.status);
       e.status = r.status;
       e.path = path;
+      e.tokLen = tokLen;
       return r.text().then(function(t){
         var m = '';
         try { var j = JSON.parse(t); m = (j && j.error) ? String(j.error) : ''; } catch (x) { m = String(t || ''); }
@@ -1916,6 +2015,7 @@ html.no-intro .intro{display:none}
         init.body = JSON.stringify(body);
         init.headers = { 'Content-Type': 'application/json' };
       }
+      tokLen = String(tok || '').length;
       return fetch(DB.base + path + '?auth=' + encodeURIComponent(tok), init).then(function(r){
         if ((r.status === 401 || r.status === 403) && !retried){
           return authRefresh().then(function(){ return dbWrite(path, method, body, true); }, function(){ return fail(r); });
@@ -1925,6 +2025,7 @@ html.no-intro .intro{display:none}
       }, function(err){
         err = err || new Error('NETWORK');
         err.path = path;
+        err.tokLen = tokLen;
         throw err;
       });
     }, function(err){
@@ -2209,9 +2310,7 @@ html.no-intro .intro{display:none}
       toast('اتنشر ✓ التغيير بقى على الموقع');
     }, function(err){
       if (btn){ btn.disabled = false; btn.textContent = label; }
-      var m = dbErrMsg(err);
-      showDbErr(m);
-      toast(m + ' — التغيير محفوظ على الجهاز', 12000);
+      explainFail(err).then(function(m){ toast(m + ' — التغيير محفوظ على الجهاز', 12000); });
     });
   }
 
@@ -2241,9 +2340,7 @@ html.no-intro .intro{display:none}
       if (info && info.busy){ toast('بينشر دلوقتي — استنى لحظة وجرّب تاني'); return; }
       if (info && info.guard) return;   /* الرسالة طلعت خلاص من الحماية */
       if (info && info.big) return;     /* الرسالة طلعت من الحماية */
-      var pm = dbErrMsg(info);
-      showDbErr(pm);
-      toast(pm + ' — التعديل محفوظ على الجهاز', 12000);
+      explainFail(info).then(function(pm){ toast(pm + ' — التعديل محفوظ على الجهاز', 12000); });
     });
   }
 
@@ -2474,11 +2571,7 @@ html.no-intro .intro{display:none}
     var cl = document.getElementById('ordClear');
     if (cl) cl.hidden = !(ordersCache && ordersCache.length);
   }
-  function ordErr(err){
-    var m = dbErrMsg(err);
-    showDbErr(m);
-    return m;
-  }
+
 
   function ordersListHTML(){
     if (!ordersCache) return '<p class="adm-help">اضغط "تحديث" عشان تجيب الأوردرات من الداتابيز.</p>';
@@ -2533,30 +2626,70 @@ html.no-intro .intro{display:none}
     });
   }
 
-  /* ---------- اختبار الكتابة: بيقول بالعربي إذا كانت الداتابيز بتقبل ولا لأ ---------- */
+  /* ---------- اختبار الكتابة: بيقول بالظبط إيه اللي مانع الكتابة ---------- */
   function testWrite(btn){
-    if (!authSignedIn()){ toast('لازم تدخل بحساب المتجر الأول'); return; }
     var lbl = btn ? btn.textContent : '';
     if (btn){ btn.disabled = true; btn.textContent = 'بيجرّب…'; }
     function done(msg, ms){
       if (btn){ btn.disabled = false; btn.textContent = lbl; }
-      toast(msg, ms || 12000);
+      toast(msg, ms || 14000);
     }
     var path = '/store/products/store/_check.json';
-    dbWrite(path, 'PUT', { t: Date.now(), by: auth.email || '' }, false).then(function(){
-      return dbWrite(path, 'DELETE', null, false).then(function(){
-        DB.lastErr = '';
-        showDbErr('');
-        done('الكتابة شغالة ✓ (200) — ' + path + ' — الحساب: ' + (auth.email || '؟'));
-      }, function(err2){
-        var m2 = dbErrMsg(err2);
-        showDbErr(m2);
-        done(m2);
+    var pathBit = ' — المسار: ' + isoLtr(path);
+
+    /* ١) مفيش توكن محفوظ أصلاً */
+    if (!auth.idToken && !auth.refreshToken){
+      var m0 = 'مفيش توكن خالص' + pathBit + ' — مفيش أي دخول محفوظ على الجهاز ده — لازم تدخل تاني';
+      showDbErr(m0); forceRelogin(); done(m0);
+      return;
+    }
+
+    authToken().then(function(tok){
+      var len = String(tok || '').length;
+      if (!len){
+        var mz = 'التوكن فاضي' + pathBit + ' — مفيش أي توكن اتبعت — لازم تدخل تاني';
+        showDbErr(mz); forceRelogin(); done(mz);
+        return;
+      }
+      var url = DB.base + path + '?auth=' + encodeURIComponent(tok);
+      var init = { method: 'PUT', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
+                   body: JSON.stringify({ t: Date.now(), by: auth.email || '' }) };
+      fetch(url, init).then(function(r){
+        return r.text().then(function(txt){
+          if (r.ok){
+            return fetch(url, { method: 'DELETE', cache: 'no-store' }).catch(function(){ return null; }).then(function(){
+              DB.lastErr = '';
+              showDbErr('');
+              done('الكتابة شغالة ✓ (200)' + pathBit + ' — التوكن اتبعت (' + len + ' حرف) — الحساب: ' + isoLtr(auth.email || '؟'));
+            });
+          }
+          var body = String(txt || '').replace(/\s+/g, ' ').slice(0, 200);
+          return authLookup().then(function(u){
+            var m1 = 'مرفوض (' + r.status + ')' + pathBit + ' — التوكن اتبعت (' + len + ' حرف) وفايربيس قابله للحساب '
+              + isoLtr((u && u.email) || auth.email || '؟') + ' — رد فايربيس: ' + isoLtr(body)
+              + ' — يعني التوكن سليم والقواعد هي اللي رافضة الكتابة';
+            showDbErr(m1); done(m1);
+          }, function(e2){
+            if (e2 && e2.network){
+              var m4 = 'مرفوض (' + r.status + ')' + pathBit + ' — التوكن اتبعت (' + len + ' حرف) — رد فايربيس: ' + isoLtr(body)
+                + ' — ومعرفتش أتحقق من التوكن (النت)';
+              showDbErr(m4); done(m4);
+              return;
+            }
+            var m2 = 'مرفوض (' + r.status + ')' + pathBit + ' — التوكن اتبعت (' + len + ' حرف) بس فايربيس مش قابله ('
+              + isoLtr((e2 && e2.message) || '') + ') — رد فايربيس: ' + isoLtr(body) + ' — لازم تدخل تاني';
+            showDbErr(m2); forceRelogin(); done(m2);
+          });
+        });
+      }, function(errN){
+        var m5 = 'الطلب نفسه مفشل (' + isoLtr((errN && errN.message) || 'مفيش نت') + ')' + pathBit + ' — التوكن اتبعت (' + len + ' حرف)';
+        showDbErr(m5); done(m5);
       });
     }, function(err){
-      var m = dbErrMsg(err);
-      showDbErr(m);
-      done(m);
+      var m3 = (err && err.code === 'REFRESH_FAILED')
+        ? 'التوكن خلص وتجديده فشل' + (err.why ? ' (' + isoLtr(err.why) + ')' : '') + pathBit + ' — مفيش حاجة اتبعتت — لازم تدخل تاني'
+        : 'مفيش توكن صالح' + pathBit + ' — مفيش حاجة اتبعتت — لازم تدخل تاني';
+      showDbErr(m3); forceRelogin(); done(m3);
     });
   }
 
@@ -3901,9 +4034,7 @@ html.no-intro .intro{display:none}
       toast(l ? ('اتنشرت ✓ «' + l.name + '» بقت على الموقع لكل الناس') : 'التشكيلة اتشالت من الموقع لكل الناس');
     }, function(err){
       if (btn){ btn.disabled = false; btn.innerHTML = lbl; }
-      var m = dbErrMsg(err);
-      showDbErr(m);
-      toast(m + ' — التغيير محفوظ على الجهاز', 12000);
+      explainFail(err).then(function(m){ toast(m + ' — التغيير محفوظ على الجهاز', 12000); });
     });
   }
 
@@ -4943,7 +5074,7 @@ html.no-intro .intro{display:none}
         }, function(err){
           btn.disabled = false;
           btn.textContent = olbl;
-          toast(ordErr(err), 12000);
+          explainFail(err).then(function(m){ toast(m, 12000); });
         });
       }
       else if (act === 'ord-del'){
@@ -4959,7 +5090,7 @@ html.no-intro .intro{display:none}
         }, function(err){
           btn.disabled = false;
           btn.textContent = 'حذف';
-          toast(ordErr(err), 12000);
+          explainFail(err).then(function(m){ toast(m, 12000); });
         });
       }
       else if (act === 'ord-clear'){
@@ -4975,7 +5106,7 @@ html.no-intro .intro{display:none}
         }, function(err){
           btn.disabled = false;
           btn.textContent = 'امسح كل الأوردرات';
-          toast(ordErr(err), 12000);
+          explainFail(err).then(function(m){ toast(m, 12000); });
         });
       }
       else if (act === 'test-write') testWrite(btn);
