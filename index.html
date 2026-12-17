@@ -395,12 +395,22 @@ footer{background:var(--ink);color:#EDE6DB;padding:24px 0 18px;margin-top:0}
 .adm-card h3{margin:0 0 10px;font-family:"NSS",sans-serif;font-size:12.5px;font-weight:800;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .adm-card h3 em{font-style:normal;font-size:10.5px;font-weight:600;color:var(--muted)}
 /* ---------- اللوحة: كل مجموعة بقت بلوك بيتفتح ويتقفل ---------- */
-.f-soc{display:flex;align-items:center;justify-content:center;gap:9px;margin:14px 0 0}
+.f-soc{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px;margin:14px 0 0}
 .f-soc[hidden]{display:none}
 .soc-a{width:38px;height:38px;border-radius:99px;border:1px solid var(--line);background:var(--card);
   color:var(--ink-2);display:grid;place-items:center;text-decoration:none}
 .soc-a svg{width:17px;height:17px;display:block}
 .soc-a:active{opacity:.8}
+.ordacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.ordacts .mini{height:31px;padding:0 13px;font-size:11px}
+.ochip{display:inline-flex;align-items:center;align-self:flex-start;height:21px;padding:0 9px;margin-bottom:3px;
+  border-radius:99px;background:#E3EDE6;color:#0E6039;font-size:10px;font-weight:800}
+.ordrow.is-done{background:#F6FAF7}
+.ordbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.soc-row{border:1px solid var(--line);border-radius:11px;background:var(--paper);padding:9px;margin:0 0 9px}
+.soc-row .fld{margin-bottom:7px}
+.soc-rowb{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.soc-warn{font-size:10px;font-weight:700;color:var(--muted)}
 .fpub{display:inline-flex;align-items:center;justify-content:center;height:28px;padding:0 12px;margin:-3px 0 9px;
   border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink-2);
   font-family:inherit;font-size:10.5px;font-weight:700;line-height:1}
@@ -747,6 +757,12 @@ html.no-intro .intro{display:none}
   <symbol id="ic-tt" viewBox="0 0 24 24">
     <path fill="currentColor" d="M15.4 3h-2.7v11.3a2.3 2.3 0 1 1-2.3-2.3c.2 0 .4 0 .6.1V9.3a5 5 0 1 0 4.4 5V8.5a5.2 5.2 0 0 0 3 1V6.8a3.4 3.4 0 0 1-3-3.4V3Z"/>
   </symbol>
+  <symbol id="ic-link" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+      <path d="M10.2 13.8a3.6 3.6 0 0 0 5.1 0l2.5-2.5a3.6 3.6 0 0 0-5.1-5.1l-1.1 1.1"/>
+      <path d="M13.8 10.2a3.6 3.6 0 0 0-5.1 0l-2.5 2.5a3.6 3.6 0 0 0 5.1 5.1l1.1-1.1"/>
+    </g>
+  </symbol>
   <symbol id="ic-wa" viewBox="0 0 24 24">
     <path fill="currentColor" d="M12 2.2a9.7 9.7 0 0 0-8.3 14.7L2.2 21.8l5-1.4A9.7 9.7 0 1 0 12 2.2Zm0 1.8a7.9 7.9 0 1 1-4.1 14.7l-.4-.2-3 .8.8-2.9-.2-.4A7.9 7.9 0 0 1 12 4Zm-3.4 4.1c-.2 0-.5.1-.7.3-.3.3-.7.8-.7 1.6 0 .9.6 1.8.7 2 .2.2 1.4 2.3 3.5 3.1 1.7.7 2.1.6 2.5.5.5 0 1.4-.5 1.6-1.1.2-.5.2-1 .1-1.1 0-.1-.2-.2-.4-.3l-1.5-.7c-.2-.1-.4-.1-.5.1l-.6.8c-.1.2-.3.2-.5.1a6.4 6.4 0 0 1-1.9-1.2c-.5-.5-.9-1-1.1-1.4-.1-.2 0-.3.1-.4l.4-.5c.1-.2.1-.3 0-.5l-.6-1.5c-.2-.4-.3-.4-.5-.4Z"/>
   </symbol>
@@ -1000,7 +1016,7 @@ html.no-intro .intro{display:none}
     freeShip: 1500,
     retDays: 14,
     introMs: 10000,          /* مدة شاشة الافتتاح بالملي ثانية (10 ثواني) */
-    social: { fb: '', ig: '', tt: '', wa: '' },   /* لينكات السوشيال — الفاضي مش بيظهر */
+    social: { fb: '', ig: '', tt: '', wa: '', extra: [] },   /* لينكات السوشيال — الفاضي مش بيظهر */
     railIds: null,      /* null = السلك الافتراضي · مصفوفة = اللي اختاره وترتيبه */
     railMs: 10000,      /* كل قد إيه السلك يتحرك لوحده · 0 = ثابت */
     footer: {
@@ -1585,7 +1601,8 @@ html.no-intro .intro{display:none}
       store: {
         brand: STORE.brand, brandAr: STORE.brandAr, whatsapp: STORE.whatsapp, freeShip: STORE.freeShip,
         retDays: STORE.retDays, introMs: STORE.introMs, text: JSON.parse(JSON.stringify(STORE.text || {})),
-        social: { fb: STORE.social.fb || '', ig: STORE.social.ig || '', tt: STORE.social.tt || '', wa: STORE.social.wa || '' },
+        social: { fb: STORE.social.fb || '', ig: STORE.social.ig || '', tt: STORE.social.tt || '', wa: STORE.social.wa || '',
+                  extra: socExtra() },
         railMs: STORE.railMs, railIds: Array.isArray(STORE.railIds) ? STORE.railIds.slice() : null,
         footer: {
           delivery: STORE.footer.delivery.slice(),
@@ -1621,6 +1638,11 @@ html.no-intro .intro{display:none}
       if (d.store.introMs != null) STORE.introMs = Math.min(60000, Math.max(0, Math.round(toNum(d.store.introMs))));
       if (d.store.social && typeof d.store.social === 'object'){
         ['fb', 'ig', 'tt', 'wa'].forEach(function(k){ if (typeof d.store.social[k] === 'string') STORE.social[k] = d.store.social[k]; });
+        if (Array.isArray(d.store.social.extra)){
+          STORE.social.extra = d.store.social.extra.map(function(x){
+            return { n: String((x && x.n) || ''), u: String((x && x.u) || '') };
+          }).filter(function(x){ return x.n || x.u; });
+        }
       }
       if (d.store.railMs != null) STORE.railMs = Math.max(0, Math.round(toNum(d.store.railMs)));
       if (Array.isArray(d.store.railIds)) STORE.railIds = d.store.railIds.map(String);
@@ -1672,7 +1694,14 @@ html.no-intro .intro{display:none}
     for (var k in PEND){
       if (!Object.prototype.hasOwnProperty.call(PEND, k)) continue;
       var i = k.indexOf(':'), kind = k.slice(0, i), key = k.slice(i + 1), v = PEND[k];
-      if (kind === 'social') STORE.social[key] = String(v);
+      if (kind === 'social'){
+        if (key === 'extra'){
+          try {
+            var xe = JSON.parse(v);
+            if (Array.isArray(xe)) STORE.social.extra = xe.map(function(x){ return { n: String((x && x.n) || ''), u: String((x && x.u) || '') }; });
+          } catch (errX) {}
+        } else STORE.social[key] = String(v);
+      }
       else if (kind === 'text') STORE.text[key] = String(v);
       else if (kind === 'footer'){
         STORE.footer[key] = (key === 'delivery' || key === 'payment')
@@ -2093,7 +2122,10 @@ html.no-intro .intro{display:none}
 
   /* ---------- نشر حقل واحد على النت ---------- */
   function fieldValue(kind, key){
-    if (kind === 'social') return STORE.social[key] != null ? String(STORE.social[key]) : '';
+    if (kind === 'social'){
+      if (key === 'extra') return socExtra();
+      return STORE.social[key] != null ? String(STORE.social[key]) : '';
+    }
     if (kind === 'text') return STORE.text[key] != null ? String(STORE.text[key]) : '';
     if (kind === 'footer'){
       var v = STORE.footer[key];
@@ -2350,20 +2382,56 @@ html.no-intro .intro{display:none}
     return two(d.getDate()) + '/' + two(d.getMonth() + 1) + ' · ' + two(d.getHours()) + ':' + two(d.getMinutes());
   }
 
+  function ordKey(o){ return (o && o._key) ? String(o._key) : ''; }
+  function ordPath(k){
+    return String(DB.orders || '/store/orders.json').replace(/\.json$/, '') + '/' + encodeURIComponent(k) + '.json';
+  }
+  function ordDone(o){ return !!o && (o.status === 'done' || o.done === true); }
+  function ordFind(k){
+    var l = ordersCache || [];
+    for (var i = 0; i < l.length; i++) if (ordKey(l[i]) === k) return l[i];
+    return null;
+  }
+  function ordRepaint(){
+    var b = document.getElementById('ordList');
+    if (b) b.innerHTML = ordersListHTML();
+    var c = document.getElementById('ordCount');
+    if (c) c.textContent = ordersCache ? (ordersCache.length + ' أوردر') : '';
+    var cl = document.getElementById('ordClear');
+    if (cl) cl.hidden = !(ordersCache && ordersCache.length);
+  }
+  function ordErr(err){
+    return (err && (err.status === 401 || err.status === 403))
+      ? 'مفيش صلاحية — اتأكد إنك داخل بحساب المتجر'
+      : 'مش عارف أحفظ التغيير دلوقتي، جرّب تاني لما النت يرجع';
+  }
+
   function ordersListHTML(){
     if (!ordersCache) return '<p class="adm-help">اضغط "تحديث" عشان تجيب الأوردرات من الداتابيز.</p>';
     if (!ordersCache.length) return '<p class="adm-help">مفيش أوردرات لسه.</p>';
-    return ordersCache.slice(0, 20).map(function(o){
+    var h = ordersCache.slice(0, 20).map(function(o){
       var names = (o.items || []).map(function(it){ return String(it.name || '') + ' ×' + (it.qty || 1); }).join(' · ');
       var dparts = [];
       if (o.phone) dparts.push('<b>تليفون:</b> ' + esc(String(o.phone)));
       if (o.phone2) dparts.push('<b>رقم تاني:</b> ' + esc(String(o.phone2)));
       var dline = dparts.length ? '<span class="odel">' + dparts.join(' · ') + '</span>' : '';
       var aline = o.address ? '<span class="odel"><b>العنوان:</b> ' + esc(String(o.address)) + '</span>' : '';
-      return '<div class="ordrow"><b>' + esc(ordClock(toNum(o.ts))) + ' — ' + fmt(toNum(o.total)) + ' جنيه</b>'
+      var done = ordDone(o), k = ordKey(o);
+      var chip = done ? '<span class="ochip">اتوصّل ✓' + (o.doneAt ? ' · ' + esc(ordClock(toNum(o.doneAt))) : '') + '</span>' : '';
+      var acts = '<div class="ordacts">'
+        + '<button class="mini" type="button" data-act2="' + (done ? 'ord-undone' : 'ord-done') + '" data-okey="' + esc(k) + '">'
+        + (done ? 'تراجع' : 'تم التوصيل') + '</button>'
+        + '<button class="mini danger" type="button" data-act2="ord-del" data-okey="' + esc(k) + '">حذف</button>'
+        + '</div>';
+      return '<div class="ordrow' + (done ? ' is-done' : '') + '">' + chip
+        + '<b>' + esc(ordClock(toNum(o.ts))) + ' — ' + fmt(toNum(o.total)) + ' جنيه</b>'
         + '<span>' + (toNum(o.count) || 0) + ' قطعة · ' + (o.email ? esc(o.email) : 'زائر') + '</span>'
-        + '<em>' + esc(names) + '</em>' + dline + aline + '</div>';
+        + '<em>' + esc(names) + '</em>' + dline + aline + acts + '</div>';
     }).join('');
+    if (ordersCache.length > 20){
+      h += '<p class="adm-help">فيه ' + (ordersCache.length - 20) + ' أوردر أقدم مش ظاهرين هنا — دول بيتأثروش بالزرار اللي تحت.</p>';
+    }
+    return h;
   }
 
   function loadOrders(){
@@ -2380,10 +2448,7 @@ html.no-intro .intro{display:none}
       }
       list.sort(function(a, b){ return toNum(b.ts) - toNum(a.ts); });
       ordersCache = list;
-      var b2 = document.getElementById('ordList');
-      if (b2) b2.innerHTML = ordersListHTML();
-      var c = document.getElementById('ordCount');
-      if (c) c.textContent = list.length ? (list.length + ' أوردر') : '';
+      ordRepaint();
       DB.online = true;
       dbStatus();
     }, function(err){
@@ -2418,7 +2483,10 @@ html.no-intro .intro{display:none}
     return '<div class="adm-card">'
       + '<h3>الأوردرات<em id="ordCount">' + (ordersCache ? ordersCache.length + ' أوردر' : '') + '</em></h3>'
       + '<div id="ordList">' + ordersListHTML() + '</div>'
+      + '<div class="ordbar">'
       + '<button class="mini" type="button" data-act2="ord-refresh">تحديث</button>'
+      + '<button class="mini danger" type="button" id="ordClear" data-act2="ord-clear"' + ((ordersCache && ordersCache.length) ? '' : ' hidden') + '>امسح كل الأوردرات</button>'
+      + '</div>'
       + '</div>';
   }
 
@@ -2832,6 +2900,25 @@ html.no-intro .intro{display:none}
     }
   }
 
+  /* لينك مظبوط بس: مفيش أكواد ولا لينكات فاضية */
+  function normLink(v){
+    v = String(v == null ? '' : v).trim();
+    if (!v) return '';
+    if (/^(javascript|data|vbscript|file|blob)\s*:/i.test(v)) return '';
+    if (/\s/.test(v)) return '';
+    if (!/^https?:\/\//i.test(v)) v = 'https://' + v.replace(/^\/+/, '');
+    if (!/^https?:\/\/[^\s\/?#]+\.[^\s\/?#]{2,}/i.test(v)) return '';
+    return v;
+  }
+
+  /* الحسابات اللي هو زوّدها بنفسه */
+  function socExtra(){
+    var a = (STORE.social && Array.isArray(STORE.social.extra)) ? STORE.social.extra : [];
+    return a.map(function(x){
+      return { n: String((x && x.n) || '').trim().slice(0, 26), u: String((x && x.u) || '').trim().slice(0, 300) };
+    });
+  }
+
   /* الفوتر: أيقونة لكل حساب له قيمة، ومفيش أيقونة فاضية */
   function socUrl(k){
     var v = String((STORE.social && STORE.social[k]) || '').trim();
@@ -2857,6 +2944,12 @@ html.no-intro .intro{display:none}
       if (!u) return;
       h += '<a class="soc-a" href="' + esc(u) + '" target="_blank" rel="noopener" aria-label="' + it[2] + '">'
         + '<svg aria-hidden="true"><use href="#' + it[1] + '"/></svg></a>';
+    });
+    socExtra().forEach(function(x){
+      var u2 = normLink(x.u);
+      if (!u2 || !x.n) return;
+      h += '<a class="soc-a" href="' + esc(u2) + '" target="_blank" rel="noopener" title="' + esc(x.n) + '" aria-label="' + esc(x.n) + '">'
+        + '<svg aria-hidden="true"><use href="#ic-link"/></svg></a>';
     });
     box.innerHTML = h;
     box.hidden = !h;
@@ -3261,6 +3354,19 @@ html.no-intro .intro{display:none}
     ['wa', 'رقم واتساب (بكود الدولة، مثال 2010...)', '201012345678']
   ];
 
+  function socRowHTML(x, i){
+    var ok = !!x.n && !!normLink(x.u);
+    return '<div class="soc-row" data-sx="' + i + '">'
+      + '<label class="fld"><span>الاسم (اللي هيبان في الأيقونة)</span>'
+      + '<input type="text" data-socn="' + i + '" value="' + esc(x.n) + '" placeholder="مثال: يوتيوب" maxlength="26"></label>'
+      + '<label class="fld"><span>اللينك</span>'
+      + '<input type="text" dir="ltr" data-socu="' + i + '" value="' + esc(x.u) + '" placeholder="https://..." maxlength="300"></label>'
+      + '<div class="soc-rowb"><span class="soc-warn" data-wx="' + i + '">'
+      + (ok ? 'هيظهر في الفوتر' : 'مش هيظهر — محتاج اسم ولينك صح') + '</span>'
+      + '<button class="mini danger" type="button" data-act2="soc-del" data-sx="' + i + '">شيل</button></div>'
+      + '</div>';
+  }
+
   function socialCardHTML(){
     var h = '<div class="adm-card">'
       + '<h3>السوشيال</h3>'
@@ -3271,6 +3377,12 @@ html.no-intro .intro{display:none}
         + '<input type="text" dir="ltr" data-soc="' + k + '" value="' + esc(STORE.social[k] || '') + '" placeholder="' + esc(f[2]) + '"></label>'
         + fpubHTML('social', k);
     });
+    var ex = socExtra();
+    h += '<p class="adm-help" style="margin:14px 0 8px"><b>حسابات تانية</b> — اكتب الاسم وحط اللينك، وهيظهر في الفوتر مع الباقي. لو الاسم أو اللينك مش مظبوط مش هيظهر خالص.</p>';
+    if (ex.length) ex.forEach(function(x, i){ h += socRowHTML(x, i); });
+    else h += '<p class="adm-help" style="margin:0 0 8px">مفيش حسابات زيادة لسه.</p>';
+    h += '<button class="adm-add" type="button" data-act2="soc-add">+ زود حساب</button>'
+      + fpubHTML('social', 'extra');
     return h + '</div>';
   }
 
@@ -4333,6 +4445,22 @@ html.no-intro .intro{display:none}
     var textTimer = null;
     elAdmin.addEventListener('input', function(e){
       var t = e.target;
+      if (t.hasAttribute('data-socn') || t.hasAttribute('data-socu')){
+        var isN = t.hasAttribute('data-socn');
+        var si = parseInt(t.getAttribute(isN ? 'data-socn' : 'data-socu'), 10);
+        var ex = socExtra();
+        if (!(si >= 0 && si < ex.length)) return;
+        if (isN) ex[si].n = String(t.value || '');
+        else ex[si].u = String(t.value || '');
+        STORE.social.extra = ex;
+        pendSet('social', 'extra', JSON.stringify(ex));
+        markPendBtn('social', 'extra');
+        var w = elAdmin.querySelector('.soc-warn[data-wx="' + si + '"]');
+        if (w) w.textContent = (ex[si].n.trim() && normLink(ex[si].u)) ? 'هيظهر في الفوتر' : 'مش هيظهر — محتاج اسم ولينك صح';
+        renderFooter();
+        saveSoon();
+        return;
+      }
       if (t.hasAttribute('data-soc')){
         var sk = t.getAttribute('data-soc');
         STORE.social[sk] = String(t.value || '');
@@ -4633,6 +4761,79 @@ html.no-intro .intro{display:none}
         renderAdmin();
         saveNow();
         toast('رجعت للصورة الأصلية');
+      }
+      else if (act === 'soc-add'){
+        var exa = socExtra();
+        if (exa.length >= 10){ toast('الحد الأقصى 10 حسابات زيادة'); return; }
+        exa.push({ n: '', u: '' });
+        STORE.social.extra = exa;
+        pendSet('social', 'extra', JSON.stringify(exa));
+        renderFooter();
+        renderAdmin();
+        saveSoon();
+      }
+      else if (act === 'soc-del'){
+        var sdi = parseInt(btn.getAttribute('data-sx'), 10);
+        var exb = socExtra();
+        if (!(sdi >= 0 && sdi < exb.length)) return;
+        exb.splice(sdi, 1);
+        STORE.social.extra = exb;
+        pendSet('social', 'extra', JSON.stringify(exb));
+        renderFooter();
+        renderAdmin();
+        saveSoon();
+      }
+      else if (act === 'ord-done' || act === 'ord-undone'){
+        var ok1 = btn.getAttribute('data-okey') || '';
+        var o1 = ordFind(ok1);
+        if (!o1) return;
+        var doneSet = (act === 'ord-done');
+        var olbl = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'بيتحفظ…';
+        dbWrite(ordPath(ok1), 'PATCH',
+          { status: doneSet ? 'done' : 'new', doneAt: doneSet ? Date.now() : null }, false).then(function(){
+          o1.status = doneSet ? 'done' : 'new';
+          if (doneSet) o1.doneAt = Date.now(); else delete o1.doneAt;
+          ordRepaint();
+          toast(doneSet ? 'الأوردر اتعلّم «تم التوصيل» ✓' : 'رجّعته مش متوصّل');
+        }, function(err){
+          btn.disabled = false;
+          btn.textContent = olbl;
+          toast(ordErr(err));
+        });
+      }
+      else if (act === 'ord-del'){
+        var ok2 = btn.getAttribute('data-okey') || '';
+        if (!ordFind(ok2)) return;
+        if (!window.confirm('تحذف الأوردر ده خالص؟ مش هينفع ترجّعه.')) return;
+        btn.disabled = true;
+        btn.textContent = 'بيمسح…';
+        dbWrite(ordPath(ok2), 'DELETE', null, false).then(function(){
+          ordersCache = (ordersCache || []).filter(function(x){ return ordKey(x) !== ok2; });
+          ordRepaint();
+          toast('الأوردر اتمسح');
+        }, function(err){
+          btn.disabled = false;
+          btn.textContent = 'حذف';
+          toast(ordErr(err));
+        });
+      }
+      else if (act === 'ord-clear'){
+        var ocn = (ordersCache || []).length;
+        if (!ocn) return;
+        if (!window.confirm('هتمسح كل الأوردرات (' + ocn + ' أوردر) خالص ومش هينفع ترجعهم. متأكد؟')) return;
+        btn.disabled = true;
+        btn.textContent = 'بيمسح…';
+        dbWrite(DB.orders, 'DELETE', null, false).then(function(){
+          ordersCache = [];
+          ordRepaint();
+          toast('كل الأوردرات اتمسحت');
+        }, function(err){
+          btn.disabled = false;
+          btn.textContent = 'امسح كل الأوردرات';
+          toast(ordErr(err));
+        });
       }
       else if (act === 'login') doLogin();
       else if (act === 'logout') doLogout();
