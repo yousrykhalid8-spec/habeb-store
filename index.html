@@ -394,6 +394,34 @@ footer{background:var(--ink);color:#EDE6DB;padding:24px 0 18px;margin-top:0}
 .adm-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:11px}
 .adm-card h3{margin:0 0 10px;font-family:"NSS",sans-serif;font-size:12.5px;font-weight:800;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .adm-card h3 em{font-style:normal;font-size:10.5px;font-weight:600;color:var(--muted)}
+/* ---------- اللوحة: كل مجموعة بقت بلوك بيتفتح ويتقفل ---------- */
+.adm-acc{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:11px;overflow:hidden}
+.adm-acc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:9px;padding:12px 13px;
+  font-family:"NSS",sans-serif;font-size:12.5px;font-weight:800;color:var(--ink);
+  -webkit-tap-highlight-color:transparent;user-select:none}
+.adm-acc>summary::-webkit-details-marker{display:none}
+.adm-acc>summary::marker{content:""}
+.adm-sum-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-sum-t b{font-weight:800}
+.adm-sum-t em{font-style:normal;font-size:10.5px;font-weight:600;color:var(--muted);margin-inline-start:6px}
+.acc-ar{flex:0 0 auto;width:22px;height:22px;border-radius:99px;border:1px solid var(--line);background:#fff;
+  display:grid;place-items:center;color:var(--ink-2);transition:transform .18s ease}
+.acc-ar svg{width:12px;height:12px}
+.adm-acc[open]>.adm-sum{border-bottom:1px solid var(--line)}
+.adm-acc[open] .acc-ar{transform:rotate(180deg)}
+.adm-acc-b{padding:12px 13px}
+.adm-acc-b>.adm-card{border:0;border-radius:0;padding:0;margin:0}
+.adm-acc .adm-acc{background:#FFFDFA;margin:0 0 8px}
+.adm-acc .adm-acc:last-child{margin-bottom:0}
+.adm-acc .adm-acc>summary{padding:10px 11px;font-size:12px}
+.adm-acc .adm-acc .adm-acc-b{padding:11px}
+.adm-pub{width:100%;height:44px;margin-top:10px;border:0;border-radius:12px;background:var(--green);color:#fff;
+  font-family:inherit;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:7px;
+  transition:background .2s ease,opacity .2s ease}
+.adm-pub svg{width:16px;height:16px}
+.adm-pub:active{opacity:.86}
+.adm-pub[disabled]{opacity:.6}
+.adm-pub.is-done{background:#1E5A3E}
 .fld{display:block;margin-bottom:9px}
 .fld>span{display:block;font-size:10.5px;font-weight:700;color:var(--muted);margin-bottom:4px}
 .fld input[type=text],.fld input[type=number],.fld input[type=tel],.fld select,.fld textarea{width:100%;height:40px;padding:0 11px;
@@ -533,7 +561,7 @@ html.no-intro .intro{display:none}
 .rail-cap.l{left:-3px}
 .rail-cap.r{right:-3px}
 .rail-track{display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
-  -webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 calc(50% - 62px);margin-top:-24px;scroll-behavior:auto;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;padding:0 calc(50% - 62px) 38px;margin-top:-24px;scroll-behavior:auto;
   transition:transform .3s cubic-bezier(.22,.61,.36,1)}
 .rail-track::-webkit-scrollbar{display:none}
 .rail-item{flex:0 0 134px;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;align-items:center;
@@ -564,7 +592,7 @@ html.no-intro .intro{display:none}
 .rail-nav[disabled]{opacity:.3}
 .rail-nav.prev{inset-inline-start:6px}
 .rail-nav.next{inset-inline-end:6px}
-.rail-info{text-align:center;padding:10px 20px 20px}
+.rail-info{text-align:center;padding:0 20px 20px}
 .rail-name{margin:0;font-family:"NSS","NKF",sans-serif;font-size:15px;font-weight:800;line-height:1.3}
 .rail-price{margin:5px 0 0;font-size:12.5px;font-weight:700;color:var(--ink-2)}
 .rail-price s{margin-inline-start:7px;font-size:11.5px;font-weight:600;color:var(--muted)}
@@ -615,6 +643,8 @@ html.no-intro .intro{display:none}
   height:132px;display:grid;place-items:center}
 .gal img{max-width:100%;max-height:132px;object-fit:contain;display:block}
 .gal-v{width:100%;height:132px;border:0;display:block;background:#0E0C0A;object-fit:contain}
+.gal.gal--empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.gal.gal--empty .sil{width:44%;height:auto;max-height:74px;color:rgba(23,19,15,.26)}
 .gal-th{display:flex;gap:6px;overflow-x:auto;padding:0 0 2px;margin:0 0 8px;scrollbar-width:none}
 .gal-th::-webkit-scrollbar{display:none}
 .gal-t{flex:0 0 auto;width:38px;height:38px;border-radius:9px;border:1px solid var(--line);background:#F1EADD;
@@ -1551,9 +1581,7 @@ html.no-intro .intro{display:none}
     if (Array.isArray(d.products) && d.products.length){
       PRODUCTS.length = 0;
       d.products.forEach(function(p){
-        var np = normalizeProduct(unpackImg(p));
-        if (p && Array.isArray(p.media)) np.media = p.media.filter(function(m){ return m && m.src; }).map(function(m){ return { t: (m.t === 'vid' ? 'vid' : 'img'), src: String(m.src) }; });
-        PRODUCTS.push(np);
+        PRODUCTS.push(normalizeProduct(unpackImg(p)));
       });
     }
     if (Array.isArray(d.looks)) LOOKS = d.looks.map(normalizeLook);
@@ -1720,7 +1748,11 @@ html.no-intro .intro{display:none}
       }
       return fetch(DB.base + path + '?auth=' + encodeURIComponent(tok), init).then(function(r){
         if ((r.status === 401 || r.status === 403) && !retried){
-          return authRefresh().then(function(){ return dbWrite(path, method, body, true); });
+          return authRefresh().then(function(){ return dbWrite(path, method, body, true); }, function(){
+            var e = new Error('HTTP ' + r.status);   /* التجديد فشل — بنسيب الحالة الأصلية عشان الرسالة تبان صح */
+            e.status = r.status;
+            throw e;
+          });
         }
         if (!r.ok){
           var e = new Error('HTTP ' + r.status);
@@ -1739,7 +1771,7 @@ html.no-intro .intro{display:none}
   function mediaOf(p){
     if (!p) return [];
     if (Array.isArray(p.media)){
-      var m = p.media.filter(function(x){ return x && x.src && (x.t === 'img' || x.t === 'vid'); });
+      var m = p.media.filter(function(x){ return x && x.src && x.src !== IMG_TOKEN && (x.t === 'img' || x.t === 'vid'); });
       if (m.length) return m;
     }
     var out = [];
@@ -1784,10 +1816,16 @@ html.no-intro .intro{display:none}
     if (o.img2 === IMG_TOKEN) o.img2 = e ? e.img2 : '';
     if (o.img == null) o.img = e ? e.img : '';
     if (o.img2 == null) o.img2 = e ? e.img2 : '';
-    if (Array.isArray(o.media)) o.media = o.media.map(function(m){
-      if (m && m.t === 'img' && m.src === IMG_TOKEN) return { t: 'img', src: (e && e.img) || '' };
-      return m;
-    }).filter(function(m){ return m && m.src; });
+    if (Array.isArray(o.media)){
+      var seen = 0;
+      o.media = o.media.map(function(m){
+        if (m && m.t === 'img' && m.src === IMG_TOKEN){
+          seen++;
+          return { t: 'img', src: (e ? (seen === 1 ? e.img : (seen === 2 ? e.img2 : '')) : '') || '' };
+        }
+        return m;
+      }).filter(function(m){ return m && m.src && m.src !== IMG_TOKEN; });
+    }
     return o;
   }
 
@@ -1798,13 +1836,14 @@ html.no-intro .intro{display:none}
     return out;
   }
 
-  function dbPushCatalog(){
-    if (!authSignedIn()){ DB.checked = true; dbStatus(); return; }
+  function dbPushCatalog(done){
+    if (!authSignedIn()){ DB.checked = true; dbStatus(); if (done) done(false, { status: 401 }); return; }
     if (SEED && Array.isArray(SEED.products) && PRODUCTS.length < SEED.products.length){
       toast('مش هرفع الكاتالوج: فيه ' + PRODUCTS.length + ' قطعة بس من أصل ' + SEED.products.length + ' — القطع مش هتتمسح');
+      if (done) done(false, { guard: true });
       return;
     }
-    if (DB.pushing){ DB.queued = true; return; }
+    if (DB.pushing){ DB.queued = true; if (done) done(false, { busy: true }); return; }
     DB.pushing = true;
     dbWrite(DB.products, 'PUT', dbPayload(), false).then(function(){
       DB.pushing = false;
@@ -1813,6 +1852,7 @@ html.no-intro .intro{display:none}
       DB.lastSave = Date.now();
       dbStatus();
       if (DB.queued){ DB.queued = false; dbPushCatalog(); }
+      if (done) done(true);
     }, function(err){
       DB.pushing = false;
       DB.online = false;
@@ -1821,6 +1861,36 @@ html.no-intro .intro{display:none}
         ? 'مفيش صلاحية للكتابة في الداتابيز — اتأكد إنك داخل بحساب المتجر'
         : '';
       dbStatus();
+      if (done) done(false, err || {});
+    });
+  }
+
+  /* ---------- زرار «نشر القطعة»: بيحفظ، بيرفع، وبيقول بالعربي إيه اللي حصل ---------- */
+  function publishPiece(p, btn){
+    saveNow();
+    if (!authSignedIn()){
+      toast('لازم تدخل بحساب المتجر الأول عشان تنشر');
+      return;
+    }
+    if (btn){ btn.disabled = true; }
+    toast('بننشر القطعة…');
+    dbPushCatalog(function(ok, info){
+      if (btn) btn.disabled = false;
+      if (ok){
+        toast('اتنشرت ✓ ' + (p ? '«' + p.name + '» بقت على النت' : 'التعديلات بقت على النت'));
+        if (btn){
+          var old = btn.innerHTML;
+          btn.classList.add('is-done');
+          btn.innerHTML = IC.check + '<span>اتنشرت ✓</span>';
+          setTimeout(function(){ btn.classList.remove('is-done'); btn.innerHTML = old; }, 2600);
+        }
+        return;
+      }
+      if (info && info.busy){ toast('بينشر دلوقتي — استنى لحظة وجرّب تاني'); return; }
+      if (info && info.guard) return;   /* الرسالة طلعت خلاص من الحماية */
+      toast(info && (info.status === 401 || info.status === 403)
+        ? 'مفيش صلاحية للنشر — اتأكد إنك داخل بحساب المتجر'
+        : 'النشر متمّش — التعديل محفوظ على الجهاز، جرّب تاني لما النت يرجع');
     });
   }
 
@@ -2783,6 +2853,19 @@ html.no-intro .intro{display:none}
   /* ---------- admin: rendering ---------- */
   var admReturn = null;
 
+  /* أي بلوك في اللوحة مفتوح — بيتفضل مفتوح حتى بعد ما اللوحة تترسم تاني */
+  var ADM_OPEN = {};
+  var IC_UP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  function accHTML(key, title, inner){
+    var open = ADM_OPEN[key] === true;
+    inner = String(inner || '').replace(/^(\s*<div class="adm-card">)\s*<h3>[\s\S]*?<\/h3>/, '$1');
+    return '<details class="adm-acc"' + (open ? ' open' : '') + ' data-acc="' + esc(key) + '">'
+      + '<summary class="adm-sum"><span class="adm-sum-t">' + title + '</span>'
+      + '<i class="acc-ar" aria-hidden="true">' + IC_UP + '</i></summary>'
+      + '<div class="adm-acc-b">' + inner + '</div></details>';
+  }
+
   function typeOptions(sel){
     return Object.keys(TYPE_LABELS).map(function(k){
       return '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + TYPE_LABELS[k] + '</option>';
@@ -2913,18 +2996,19 @@ html.no-intro .intro{display:none}
       + '<p class="adm-help" style="margin:0 0 9px">أي خانة تسيبها فاضية، النص الأصلي بيرجع. '
       + 'لو كتبت <b class="inl">{ship}</b> هيحط رقم الشحن المجاني، و<b class="inl">{ret}</b> مدة الاستبدال، '
       + 'و<b class="inl">{n}</b> الرقم المتغير في السطر.</p>';
-    TGROUPS.forEach(function(g){
-      h += '<p class="adm-sec-h">' + esc(g.h) + '</p>';
+    TGROUPS.forEach(function(g, gi){
+      var gb = '';
       g.keys.forEach(function(k){
         var key = k[0], lbl = k[1];
         var val = (STORE.text[key] != null && STORE.text[key] !== '') ? STORE.text[key] : (TXT[key] || '');
         var big = String(val).length > 42 || String(val).indexOf('\n') >= 0;
-        h += '<label class="fld"><span>' + esc(lbl) + '</span>'
+        gb += '<label class="fld"><span>' + esc(lbl) + '</span>'
           + (big
               ? '<textarea rows="2" data-tkey="' + key + '">' + esc(val) + '</textarea>'
               : '<input type="text" data-tkey="' + key + '" value="' + esc(val) + '">')
           + '</label>';
       });
+      h += accHTML('t:' + gi, esc(g.h), gb);
     });
     h += '<p class="adm-help">سطر "تصميم وتطوير سايتك" مش من النصوص — ثابت ومش بيتغير من هنا.</p></div>';
     return h;
@@ -2969,6 +3053,7 @@ html.no-intro .intro{display:none}
       +   '<span class="rrow-b"><button class="mini" type="button" data-act2="v-add" data-rid="' + esc(p.id) + '">أضف الفيديو للمعرض</button>'
       +   '<button class="mini danger" type="button" data-act2="v-cancel" data-rid="' + esc(p.id) + '">امسح</button></span>'
       + '</div>'
+      + '<p class="adm-help">خلصت الصور والفيديو؟ دوس <b class="inl">نشر القطعة</b> تحت في آخر الفورم — هي اللي بتأكدلك إنها بقت على النت.</p>'
       + '</div>';
     return h;
   }
@@ -3048,6 +3133,7 @@ html.no-intro .intro{display:none}
       +       '<button class="mini" type="button" data-act2="p-img-del"' + ((p.img || p.img2) ? '' : ' disabled') + '>امسح الصور</button>'
       +       '<button class="mini danger" type="button" data-act2="p-del">امسح القطعة</button>'
       +     '</div>'
+      +     '<button class="adm-pub" type="button" data-act2="p-pub" data-rid="' + esc(p.id) + '">' + IC.check + '<span>نشر القطعة</span></button>'
       +   '</div>'
       + '</div>'
       + '<div class="pf-foot">ترتيب ' + (i + 1) + ' · ' + esc(TYPE_LABELS[p.type] || '') + ' · ' + esc(p.id) + '</div>'
@@ -3078,20 +3164,32 @@ html.no-intro .intro{display:none}
     var keep = elAdmBody.scrollTop;
     elAdmBody.innerHTML = '<div class="wrap2">'
       + '<div class="dbstat" id="dbStat"></div>'
-      + authCardHTML()
-      + ordersCardHTML()
-      + storeCardHTML()
-      + railCardHTML()
-      + footerCardHTML()
-      + textCardHTML()
+      + accHTML('auth', 'الحساب', authCardHTML())
+      + accHTML('orders', 'الأوردرات', ordersCardHTML())
+      + accHTML('store', 'بيانات المتجر', storeCardHTML())
+      + accHTML('rail', 'السلك', railCardHTML())
+      + accHTML('footer', 'كلام الفوتر', footerCardHTML())
+      + accHTML('text', 'نصوص الموقع', textCardHTML())
       + '<p class="adm-sec-h">القطع <em>' + PRODUCTS.length + ' قطعة</em></p>'
-      + PRODUCTS.map(productRowHTML).join('')
+      + PRODUCTS.map(function(pr, i){
+          return accHTML('p:' + pr.id,
+            '<b>' + esc(pr.name) + '</b><em>' + fmt(pr.price) + ' جنيه</em>',
+            productRowHTML(pr, i));
+        }).join('')
       + '<button class="adm-add" type="button" data-act2="p-add">+ زوّد قطعة جديدة</button>'
       + '<p class="adm-sec-h">التشكيلة <em>قطعتين أو تلاتة بسعر واحد</em></p>'
-      + (LOOKS.length ? LOOKS.map(lookRowHTML).join('') : '<p class="adm-help">مفيش تشكيلة لسه.</p>')
+      + (LOOKS.length
+          ? LOOKS.map(function(l){
+              return accHTML('l:' + l.id, '<b>' + esc(l.name) + '</b><em>' + fmt(l.price) + ' جنيه</em>', lookRowHTML(l));
+            }).join('')
+          : '<p class="adm-help">مفيش تشكيلة لسه.</p>')
       + '<button class="adm-add" type="button" data-act2="l-add">+ تشكيلة جديدة</button>'
       + '</div>';
     elAdmBody.scrollTop = keep;
+    var accs = elAdmBody.querySelectorAll('details[data-acc]');
+    for (var ai = 0; ai < accs.length; ai++) (function(d){
+      d.addEventListener('toggle', function(){ ADM_OPEN[d.getAttribute('data-acc')] = d.open; });
+    })(accs[ai]);
     dbStatus();
   }
 
@@ -3111,10 +3209,12 @@ html.no-intro .intro{display:none}
   }
 
   function addProduct(){
-    PRODUCTS.push(normalizeProduct({
+    var np = normalizeProduct({
       id: uid('p'), name: 'قطعة جديدة', type: state.filter === 'all' ? 'tee' : state.filter,
       price: 400, old: 0, sizes: ['S','M','L','XL']
-    }));
+    });
+    PRODUCTS.push(np);
+    ADM_OPEN['p:' + np.id] = true;
     refreshStore();
     renderAdmin();
     saveNow();
@@ -3683,7 +3783,10 @@ html.no-intro .intro{display:none}
     }
     function galHTML(p){
       var media = mediaOf(p);
-      if (!media.length) return '';
+      if (!media.length){
+        return '<div class="gal gal--empty"><svg class="sil" aria-hidden="true"><use href="#sil-' + (p.type || 'tee') + '"/></svg>'
+          + '<div class="ph-note">' + T('phNote') + '</div></div>';
+      }
       var gi = Math.min(Math.max(0, state.gal[p.id] || 0), media.length - 1);
       state.gal[p.id] = gi;
       var h = '<div class="gal" data-galbox>' + galLarge(media[gi]) + '</div>';
@@ -4005,6 +4108,7 @@ html.no-intro .intro{display:none}
       var lc = btn.closest('[data-lid]');
       var p = pc ? byId(pc.getAttribute('data-pid')) : null;
       if (act === 'p-add') addProduct();
+      else if (act === 'p-pub') publishPiece(p, btn);
       else if (act === 'p-dup') dupProduct(p);
       else if (act === 'p-del') delProduct(p);
       else if (act === 'p-up') moveProduct(p, -1);
@@ -4290,6 +4394,23 @@ html.no-intro .intro{display:none}
       if (t.closest('#cartBtn') || t.closest('.cart-btn') || t.closest('.rail-piece') || t.closest('.card')) hideInst();
     }, true);
   })();
+
+  /* ---------- لو صورة مش راضية تتحمل: بنحط مكانها الرسمة وملاحظة عربية ---------- */
+  document.addEventListener('error', function(e){
+    var im = e.target;
+    if (!im || im.tagName !== 'IMG') return;
+    var wrap = (im.closest && (im.closest('.ph') || im.closest('.gal') || im.closest('.rail-piece') || im.closest('.pthumb'))) || null;
+    if (!wrap) return;
+    var host = wrap.closest('[data-id]') || wrap.closest('[data-rid]') || wrap.closest('[data-pid]');
+    var id = host ? (host.getAttribute('data-id') || host.getAttribute('data-rid') || host.getAttribute('data-pid')) : '';
+    var p = id ? byId(id) : null;
+    var tp = (p && TYPE_LABELS[p.type]) ? p.type : 'tee';
+    var art = '<svg class="sil" aria-hidden="true"><use href="#sil-' + tp + '"/></svg>';
+    if (wrap.classList.contains('pthumb')){ wrap.innerHTML = art; return; }
+    wrap.innerHTML = art + '<div class="ph-note">الصورة مش ظاهرة دلوقتي</div>';
+    if (wrap.classList.contains('ph')) wrap.classList.add('ph--empty');
+    if (wrap.classList.contains('gal')) wrap.classList.add('gal--empty');
+  }, true);
 
   function rebuildAll(){
     ensureStates();
