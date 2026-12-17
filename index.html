@@ -395,6 +395,19 @@ footer{background:var(--ink);color:#EDE6DB;padding:24px 0 18px;margin-top:0}
 .adm-card h3{margin:0 0 10px;font-family:"NSS",sans-serif;font-size:12.5px;font-weight:800;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .adm-card h3 em{font-style:normal;font-size:10.5px;font-weight:600;color:var(--muted)}
 /* ---------- اللوحة: كل مجموعة بقت بلوك بيتفتح ويتقفل ---------- */
+.f-soc{display:flex;align-items:center;justify-content:center;gap:9px;margin:14px 0 0}
+.f-soc[hidden]{display:none}
+.soc-a{width:38px;height:38px;border-radius:99px;border:1px solid var(--line);background:var(--card);
+  color:var(--ink-2);display:grid;place-items:center;text-decoration:none}
+.soc-a svg{width:17px;height:17px;display:block}
+.soc-a:active{opacity:.8}
+.fpub{display:inline-flex;align-items:center;justify-content:center;height:28px;padding:0 12px;margin:-3px 0 9px;
+  border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink-2);
+  font-family:inherit;font-size:10.5px;font-weight:700;line-height:1}
+.fpub:active{opacity:.82}
+.fpub[disabled]{opacity:.55}
+.fpub.is-pend{border-color:var(--accent);color:var(--accent)}
+.fpub.is-done{border-color:var(--green);color:var(--green);background:#F2F8F4}
 .dbpend{margin:0 0 10px;padding:9px 11px;border:1px solid var(--accent);border-radius:11px;background:#FFF6F0;color:var(--ink)}
 .adm-acc{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:11px;overflow:hidden}
 .adm-acc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:9px;padding:12px 13px;
@@ -721,6 +734,19 @@ html.no-intro .intro{display:none}
       <path d="M9 8.4V6.9a3 3 0 0 1 6 0v1.5"/>
     </g>
   </symbol>
+  <symbol id="ic-fb" viewBox="0 0 24 24">
+    <path fill="currentColor" d="M13.6 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5H16.7V4.3c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.1H7.7v3h2.6V21h3.3Z"/>
+  </symbol>
+  <symbol id="ic-ig" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
+      <rect x="3.6" y="3.6" width="16.8" height="16.8" rx="5"/>
+      <circle cx="12" cy="12" r="4"/>
+      <circle cx="17" cy="7" r="1.1" fill="currentColor" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="ic-tt" viewBox="0 0 24 24">
+    <path fill="currentColor" d="M15.4 3h-2.7v11.3a2.3 2.3 0 1 1-2.3-2.3c.2 0 .4 0 .6.1V9.3a5 5 0 1 0 4.4 5V8.5a5.2 5.2 0 0 0 3 1V6.8a3.4 3.4 0 0 1-3-3.4V3Z"/>
+  </symbol>
   <symbol id="ic-wa" viewBox="0 0 24 24">
     <path fill="currentColor" d="M12 2.2a9.7 9.7 0 0 0-8.3 14.7L2.2 21.8l5-1.4A9.7 9.7 0 1 0 12 2.2Zm0 1.8a7.9 7.9 0 1 1-4.1 14.7l-.4-.2-3 .8.8-2.9-.2-.4A7.9 7.9 0 0 1 12 4Zm-3.4 4.1c-.2 0-.5.1-.7.3-.3.3-.7.8-.7 1.6 0 .9.6 1.8.7 2 .2.2 1.4 2.3 3.5 3.1 1.7.7 2.1.6 2.5.5.5 0 1.4-.5 1.6-1.1.2-.5.2-1 .1-1.1 0-.1-.2-.2-.4-.3l-1.5-.7c-.2-.1-.4-.1-.5.1l-.6.8c-.1.2-.3.2-.5.1a6.4 6.4 0 0 1-1.9-1.2c-.5-.5-.9-1-1.1-1.4-.1-.2 0-.3.1-.4l.4-.5c.1-.2.1-.3 0-.5l-.6-1.5c-.2-.4-.3-.4-.5-.4Z"/>
   </symbol>
@@ -819,6 +845,7 @@ html.no-intro .intro{display:none}
       <span id="tFWa"></span>
     </button>
     <div class="f-sub" id="tFSub"></div>
+    <div class="f-soc" id="fSoc" hidden></div>
 
     <div class="f-cols">
       <div>
@@ -910,7 +937,7 @@ html.no-intro .intro{display:none}
   <div class="adm-top">
     <div>
       <h2>لوحة تعديل المتجر</h2>
-      <p>التعديل بيظهر على الصفحة على طول، وبيتحفظ في الداتابيز</p>
+      <p>التعديل بيظهر على الصفحة على طول، وبعد ما تدوس «نشر» بيتحفظ في الداتابيز</p>
     </div>
     <button class="x" id="admClose" type="button" aria-label="اقفل اللوحة">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -972,14 +999,16 @@ html.no-intro .intro{display:none}
     whatsapp: "",   /* ← رقم المحل هنا، مثال: 201234567890 — فاضي = مفيش واتساب */
     freeShip: 1500,
     retDays: 14,
+    introMs: 10000,          /* مدة شاشة الافتتاح بالملي ثانية (10 ثواني) */
+    social: { fb: '', ig: '', tt: '', wa: '' },   /* لينكات السوشيال — الفاضي مش بيظهر */
     railIds: null,      /* null = السلك الافتراضي · مصفوفة = اللي اختاره وترتيبه */
     railMs: 10000,      /* كل قد إيه السلك يتحرك لوحده · 0 = ثابت */
     footer: {
       delivery: ["القاهرة والجيزة: 60 جنيه", "باقي المحافظات: 80 جنيه", "الشحن مجاني فوق {ship} جنيه"],
-      payment: ["كاش عند الاستلام", "فودافون كاش / إنستاباي", "تحويل بنكي للطلبات الكبيرة"],
+      payment: ["كاش عند الاستلام", "فودافون كاش", "إنستاباي", "تحويل بنكي للطلبات الكبيرة"],
       exchange: "خلال {ret} يوم من الاستلام، بشرط وجود التيكيت.",
-      address: "شارع المحطة، بنها، قدام صيدلية النور.",
-      hours: "كل يوم من 11 الصبح لـ 11 بالليل، والجمعة من 2 العصر.",
+      address: "شارع السنتال، مرصفا، قدام هايبر الحافظ",
+      hours: "كل يوم من 11 الصبح ل 11 بالليل، والجمعة من 2 العصر.",
       endline: "Habeb Store · 2026"
     },
     text: {}
@@ -1076,7 +1105,8 @@ html.no-intro .intro{display:none}
   };
 
   function subst(txt){
-    txt = String(txt == null ? '' : txt);
+    txt = String(txt == null ? '' : txt)
+      .replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\u061c]/g, '');   /* علامات اتجاه مخفية بتكسر {ret} */
     return txt.replace(/\{ship\}/g, fmt(STORE.freeShip || 0))
       .replace(/\{ret\}/g, fmt(STORE.retDays || 0))
       .replace(/\{brandAr\}/g, STORE.brandAr || '')
@@ -1554,7 +1584,8 @@ html.no-intro .intro{display:none}
       t: Date.now(),
       store: {
         brand: STORE.brand, brandAr: STORE.brandAr, whatsapp: STORE.whatsapp, freeShip: STORE.freeShip,
-        retDays: STORE.retDays, text: JSON.parse(JSON.stringify(STORE.text || {})),
+        retDays: STORE.retDays, introMs: STORE.introMs, text: JSON.parse(JSON.stringify(STORE.text || {})),
+        social: { fb: STORE.social.fb || '', ig: STORE.social.ig || '', tt: STORE.social.tt || '', wa: STORE.social.wa || '' },
         railMs: STORE.railMs, railIds: Array.isArray(STORE.railIds) ? STORE.railIds.slice() : null,
         footer: {
           delivery: STORE.footer.delivery.slice(),
@@ -1587,6 +1618,10 @@ html.no-intro .intro{display:none}
       }
       if (d.store.freeShip != null) STORE.freeShip = Math.max(0, Math.round(toNum(d.store.freeShip)));
       if (d.store.retDays != null) STORE.retDays = Math.max(0, Math.round(toNum(d.store.retDays)));
+      if (d.store.introMs != null) STORE.introMs = Math.min(60000, Math.max(0, Math.round(toNum(d.store.introMs))));
+      if (d.store.social && typeof d.store.social === 'object'){
+        ['fb', 'ig', 'tt', 'wa'].forEach(function(k){ if (typeof d.store.social[k] === 'string') STORE.social[k] = d.store.social[k]; });
+      }
       if (d.store.railMs != null) STORE.railMs = Math.max(0, Math.round(toNum(d.store.railMs)));
       if (Array.isArray(d.store.railIds)) STORE.railIds = d.store.railIds.map(String);
       if (d.store.text && typeof d.store.text === 'object'){
@@ -1620,6 +1655,35 @@ html.no-intro .intro{display:none}
     if (Array.isArray(d.looks)) LOOKS = d.looks.map(normalizeLook);
   }
 
+  /* ---------- تعديلات لسه ما اتنشرتش: بتفضل على الجهاز لحد ما ينشرها ---------- */
+  var PEND_KEY = 'kheet:pending:fields';
+  var PEND = {};
+  function pendLoad(){
+    try { var raw = localStorage.getItem(PEND_KEY); if (raw){ var o = JSON.parse(raw); if (o && typeof o === 'object') PEND = o; } } catch (e) { PEND = {}; }
+  }
+  function pendSave(){ try { localStorage.setItem(PEND_KEY, JSON.stringify(PEND)); } catch (e) {} }
+  function pendSet(kind, key, val){
+    var k = kind + ':' + key;
+    if (val == null || val === '') delete PEND[k]; else PEND[k] = val;
+    pendSave();
+  }
+  function pendHas(kind, key){ return PEND[kind + ':' + key] != null; }
+  function pendApply(){
+    for (var k in PEND){
+      if (!Object.prototype.hasOwnProperty.call(PEND, k)) continue;
+      var i = k.indexOf(':'), kind = k.slice(0, i), key = k.slice(i + 1), v = PEND[k];
+      if (kind === 'social') STORE.social[key] = String(v);
+      else if (kind === 'text') STORE.text[key] = String(v);
+      else if (kind === 'footer'){
+        STORE.footer[key] = (key === 'delivery' || key === 'payment')
+          ? String(v).split('\n').map(function(x){ return x.trim(); }).filter(Boolean)
+          : String(v);
+      } else if (key === 'introMs') STORE.introMs = Math.min(60000, Math.max(0, Math.round(toNum(v) * 1000)));
+      else if (key === 'freeShip' || key === 'retDays' || key === 'railMs') STORE[key] = Math.max(0, Math.round(toNum(v)));
+      else if (key === 'brand' || key === 'brandAr' || key === 'whatsapp') STORE[key] = String(v);
+    }
+  }
+
   /* ---------- persistence ---------- */
   var saveTimer = null, saveWarned = false, lsReadDone = false;
   function saveNow(t){
@@ -1650,6 +1714,10 @@ html.no-intro .intro{display:none}
     base: 'https://habeb-2a788-default-rtdb.firebaseio.com',
     products: '/store/products.json',
     orders: '/store/orders.json',
+    storeNode: '/store/products/store.json',
+    textNode: '/store/products/store/text.json',
+    footerNode: '/store/products/store/footer.json',
+    socialNode: '/store/products/store/social.json',
     online: false,
     checked: false,
     loadedRemote: false,
@@ -2023,6 +2091,51 @@ html.no-intro .intro{display:none}
     });
   }
 
+  /* ---------- نشر حقل واحد على النت ---------- */
+  function fieldValue(kind, key){
+    if (kind === 'social') return STORE.social[key] != null ? String(STORE.social[key]) : '';
+    if (kind === 'text') return STORE.text[key] != null ? String(STORE.text[key]) : '';
+    if (kind === 'footer'){
+      var v = STORE.footer[key];
+      return Array.isArray(v) ? v.join('\n') : String(v == null ? '' : v);
+    }
+    return STORE[key];
+  }
+
+  function fieldPath(kind){
+    if (kind === 'social') return DB.socialNode;
+    if (kind === 'text') return DB.textNode;
+    if (kind === 'footer') return DB.footerNode;
+    return DB.storeNode;
+  }
+
+  function fieldBtnReset(btn, label){
+    if (!btn) return;
+    btn.classList.remove('is-done');
+    btn.textContent = label || 'نشر';
+  }
+
+  function publishField(kind, key, btn){
+    if (!authSignedIn()){ toast('لازم تدخل بحساب المتجر الأول عشان تنشر'); return; }
+    var body = {};
+    body[key] = fieldValue(kind, key);
+    var label = btn ? btn.textContent : 'نشر';
+    if (btn){ btn.disabled = true; btn.textContent = 'بننشر…'; }
+    dbWrite(fieldPath(kind), 'PATCH', body, false).then(function(){
+      if (btn){ btn.disabled = false; btn.classList.add('is-done'); btn.textContent = 'اتنشر ✓';
+        setTimeout(function(){ fieldBtnReset(btn, label); }, 2400); }
+      pendSet(kind, key, null);
+      DB.lastSave = Date.now();
+      dbStatus();
+      toast('اتنشر ✓ التغيير بقى على الموقع');
+    }, function(err){
+      if (btn){ btn.disabled = false; btn.textContent = label; }
+      toast(err && (err.status === 401 || err.status === 403)
+        ? 'مفيش صلاحية للنشر — اتأكد إنك داخل بحساب المتجر'
+        : 'النشر متمّش — التغيير محفوظ على الجهاز، جرّب تاني لما النت يرجع');
+    });
+  }
+
   /* ---------- زرار «نشر القطعة»: بيحفظ، بيرفع، وبيقول بالعربي إيه اللي حصل ---------- */
   function publishPiece(p, btn){
     saveNow();
@@ -2063,6 +2176,8 @@ html.no-intro .intro{display:none}
       if (remote && remote.products && remote.products.length){
         DB.loadedRemote = true;
         applyData(remote);
+        pendApply();   /* تعديلاته اللي لسه ما نشرش متضيعش لو النسخة اللي على النت أقدم */
+        migrateFooter();
         DB.pending = 0;
         (remote.products || []).forEach(function(rp){
           if (!rp || !rp.id) return;
@@ -2697,6 +2812,54 @@ html.no-intro .intro{display:none}
     if (pl) pl.innerHTML = '<b>' + T('fPlaceLbl') + '</b> ' + esc(subst(STORE.footer.address)) + '<br><b>' + T('fHoursLbl') + '</b> ' + esc(subst(STORE.footer.hours));
     var en = document.getElementById('fEnd');
     if (en) en.textContent = STORE.footer.endline;
+    renderSocial();
+  }
+
+  /* القيم القديمة اللي كانت متحفظة قبل التعديل — بنبدلها مرة واحدة بالجديدة،
+     ولو هو عدّلها بنفسه من اللوحة منلمسهاش. */
+  var OLD_FOOTER = {
+    address: 'شارع المحطة، بنها، قدام صيدلية النور.',
+    hours: 'كل يوم من 11 الصبح لـ 11 بالليل، والجمعة من 2 العصر.',
+    payment: ['كاش عند الاستلام', 'فودفون كاش / إنستاباي', 'تحويل بنكي للطلبات الكبيرة']
+  };
+  function migrateFooter(){
+    var f = STORE.footer;
+    if (!f) return;
+    if (f.address === OLD_FOOTER.address) f.address = 'شارع السنتال، مرصفا، قدام هايبر الحافظ';
+    if (f.hours === OLD_FOOTER.hours) f.hours = 'كل يوم من 11 الصبح ل 11 بالليل، والجمعة من 2 العصر.';
+    if (Array.isArray(f.payment) && f.payment.join('|') === 'كاش عند الاستلام|فودافون كاش / إنستاباي|تحويل بنكي للطلبات الكبيرة'){
+      f.payment = ['كاش عند الاستلام', 'فودافون كاش', 'إنستاباي', 'تحويل بنكي للطلبات الكبيرة'];
+    }
+  }
+
+  /* الفوتر: أيقونة لكل حساب له قيمة، ومفيش أيقونة فاضية */
+  function socUrl(k){
+    var v = String((STORE.social && STORE.social[k]) || '').trim();
+    if (!v) return '';
+    if (k === 'wa'){
+      var d = digitsOf(v);
+      if (d.length < 8) return '';
+      if (d.indexOf('00') === 0) d = d.slice(2);
+      if (d.charAt(0) === '0') d = '2' + d;      /* رقم مصري محلي 01… */
+      return 'https://wa.me/' + d;
+    }
+    if (!/^https?:\/\//i.test(v)) v = 'https://' + v.replace(/^\/+/, '');
+    return v;
+  }
+
+  function renderSocial(){
+    var box = document.getElementById('fSoc');
+    if (!box) return;
+    var order = [['fb', 'ic-fb', 'فيسبوك'], ['ig', 'ic-ig', 'إنستجرام'], ['tt', 'ic-tt', 'تيك توك'], ['wa', 'ic-wa', 'واتساب']];
+    var h = '';
+    order.forEach(function(it){
+      var u = socUrl(it[0]);
+      if (!u) return;
+      h += '<a class="soc-a" href="' + esc(u) + '" target="_blank" rel="noopener" aria-label="' + it[2] + '">'
+        + '<svg aria-hidden="true"><use href="#' + it[1] + '"/></svg></a>';
+    });
+    box.innerHTML = h;
+    box.hidden = !h;
   }
 
   function applyText(){
@@ -3036,6 +3199,19 @@ html.no-intro .intro{display:none}
       + '<div class="adm-acc-b">' + inner + '</div></details>';
   }
 
+  function markPendBtn(kind, key){
+    var b = document.querySelector('[data-pubk="' + kind + '"][data-pubv="' + key + '"]');
+    if (!b) return;
+    b.classList.add('is-pend');
+    b.textContent = 'نشر التغيير';
+  }
+
+  function fpubHTML(kind, key){
+    var p = pendHas(kind, key);
+    return '<button class="fpub' + (p ? ' is-pend' : '') + '" type="button" data-pubk="' + kind + '" data-pubv="' + key + '">'
+      + (p ? 'نشر التغيير' : 'نشر') + '</button>';
+  }
+
   function typeOptions(sel){
     return Object.keys(TYPE_LABELS).map(function(k){
       return '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + TYPE_LABELS[k] + '</option>';
@@ -3052,6 +3228,11 @@ html.no-intro .intro{display:none}
       +   '<label class="fld"><span>الشحن المجاني من (جنيه)</span><input type="number" inputmode="numeric" min="0" data-scope="store" data-key="freeShip" value="' + STORE.freeShip + '"></label>'
       +   '<label class="fld"><span>مدة الاستبدال (أيام)</span><input type="number" inputmode="numeric" min="0" data-scope="store" data-key="retDays" value="' + STORE.retDays + '"></label>'
       + '</div>'
+      + '<label class="fld"><span>مدة شاشة الافتتاح (ثانية)</span><input type="number" inputmode="numeric" min="0" max="60" data-scope="store" data-key="introMs" value="' + Math.round(toNum(STORE.introMs) / 1000) + '"></label>'
+      + fpubHTML('store', 'introMs')
+      + '</div>'
+      + fpubHTML('store', 'brand') + fpubHTML('store', 'brandAr') + fpubHTML('store', 'whatsapp')
+      + fpubHTML('store', 'freeShip') + fpubHTML('store', 'retDays')
       + '<p class="adm-help">الرقم بصيغة دولية من غير + أو 00، مثال: 201234567890</p>'
       + '</div>';
   }
@@ -3066,10 +3247,32 @@ html.no-intro .intro{display:none}
       + '<label class="fld"><span>المحل (العنوان)</span><textarea rows="2" data-fkey="address">' + esc(STORE.footer.address) + '</textarea></label>'
       + '<label class="fld"><span>المواعيد</span><textarea rows="2" data-fkey="hours">' + esc(STORE.footer.hours) + '</textarea></label>'
       + '<label class="fld"><span>السطر الأخير (جنب اسم المتجر)</span><input type="text" data-fkey="endline" value="' + esc(STORE.footer.endline) + '"></label>'
+      + fpubHTML('footer', 'delivery') + fpubHTML('footer', 'payment') + fpubHTML('footer', 'exchange')
+      + fpubHTML('footer', 'address') + fpubHTML('footer', 'hours') + fpubHTML('footer', 'endline')
       + '<p class="adm-help">سطر "تصميم وتطوير سايتك" مش من هنا — ده ثابت ومش بيتغير من اللوحة.</p>'
       + '</div>';
   }
 
+
+  var SOCIAL_FIELDS = [
+    ['fb', 'فيسبوك (لينك الصفحة)', 'https://facebook.com/...'],
+    ['ig', 'إنستجرام (لينك الحساب)', 'https://instagram.com/...'],
+    ['tt', 'تيك توك (لينك الحساب)', 'https://tiktok.com/@...'],
+    ['wa', 'رقم واتساب (بكود الدولة، مثال 2010...)', '201012345678']
+  ];
+
+  function socialCardHTML(){
+    var h = '<div class="adm-card">'
+      + '<h3>السوشيال</h3>'
+      + '<p class="adm-help" style="margin:0 0 9px">اللي تسيبه فاضي مش هيظهر في الفوتر خالص.</p>';
+    SOCIAL_FIELDS.forEach(function(f){
+      var k = f[0];
+      h += '<label class="fld"><span>' + f[1] + '</span>'
+        + '<input type="text" dir="ltr" data-soc="' + k + '" value="' + esc(STORE.social[k] || '') + '" placeholder="' + esc(f[2]) + '"></label>'
+        + fpubHTML('social', k);
+    });
+    return h + '</div>';
+  }
 
   var TGROUPS = [
     { h: 'الشريط اللي فوق والافتتاحية', keys: [
@@ -3176,7 +3379,9 @@ html.no-intro .intro{display:none}
           + (big
               ? '<textarea rows="2" data-tkey="' + key + '">' + esc(val) + '</textarea>'
               : '<input type="text" data-tkey="' + key + '" value="' + esc(val) + '">')
-          + '</label>';
+          + '</label>'
+          + '<button class="fpub' + (pendHas('text', key) ? ' is-pend' : '') + '" type="button" data-pubk="text" data-pubv="' + key + '">'
+          + (pendHas('text', key) ? 'نشر التغيير' : 'نشر') + '</button>';
       });
       h += accHTML('t:' + gi, esc(g.h), gb);
     });
@@ -3236,6 +3441,7 @@ html.no-intro .intro{display:none}
       + 'أي قطعة مش على السلك بيفضل مكانها في القطع تحت.</p>'
       + '<label class="fld"><span>التبديل كل (ثانية) — 0 = ثابت</span>'
       + '<input type="number" inputmode="numeric" min="0" max="120" data-scope="store" data-key="railMs" value="' + Math.round(toNum(STORE.railMs)) + '"></label>'
+      + fpubHTML('store', 'railMs')
       + '<p class="adm-sec-h">على السلك <em>' + on.length + ' قطعة</em></p>';
     if (!on.length) h += '<p class="adm-help">السلك فاضي — حط قطعة من اللي تحت.</p>';
     on.forEach(function(id, i){
@@ -3340,6 +3546,7 @@ html.no-intro .intro{display:none}
       + accHTML('store', 'بيانات المتجر', storeCardHTML())
       + accHTML('rail', 'السلك', railCardHTML())
       + accHTML('footer', 'كلام الفوتر', footerCardHTML())
+      + accHTML('social', 'السوشيال', socialCardHTML())
       + accHTML('text', 'نصوص الموقع', textCardHTML())
       + '<p class="adm-sec-h">القطع <em>' + PRODUCTS.length + ' قطعة</em></p>'
       + PRODUCTS.map(function(pr, i){
@@ -3720,6 +3927,7 @@ html.no-intro .intro{display:none}
   (function boot(){
 
     photosLoad();
+    pendLoad();
     var baked = null, saved = null, bakedEl = document.getElementById('kheet-baked');
     if (bakedEl){ try { baked = JSON.parse(bakedEl.textContent || 'null'); } catch (e) { baked = null; } }
     try { var raw = localStorage.getItem(LS_KEY); if (raw) saved = JSON.parse(raw); } catch (e) { saved = null; }
@@ -3729,6 +3937,8 @@ html.no-intro .intro{display:none}
     if (baked && saved) chosen = (toNum(baked.t) >= toNum(saved.t)) ? baked : saved;
     else chosen = baked || saved;
     if (chosen) applyData(chosen);
+    pendApply();      /* اللي كتبه ولسه ما نشرش يفضل زي ما هو */
+    migrateFooter();
     refreshEmbed();   /* صور النسخة المحلية هي اللي تتفسّر منها علامة ~embed الجاية من الداتابيز */
     buildBakedMap();  /* صور الملف نفسه بس هي اللي بتتحول لعلامة، والباقي بيطلع للداتابيز كامل */
     if (baked && (!saved || toNum(baked.t) >= toNum(saved.t))) saveNow(toNum(baked.t) || Date.now());
@@ -3764,7 +3974,9 @@ html.no-intro .intro{display:none}
         unlockScroll();
         setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); }, 430);
       }
-      var timer = setTimeout(finish, 1500);
+      var introMs = Math.min(60000, Math.max(0, Math.round(toNum(STORE.introMs))));
+      if (!introMs){ finish(); return; }
+      var timer = setTimeout(finish, introMs);
       el.addEventListener('click', function(){ clearTimeout(timer); finish(); });
       el.addEventListener('touchstart', function(){ clearTimeout(timer); finish(); }, { passive: true });
       document.addEventListener('keydown', function(e){
@@ -4121,8 +4333,19 @@ html.no-intro .intro{display:none}
     var textTimer = null;
     elAdmin.addEventListener('input', function(e){
       var t = e.target;
+      if (t.hasAttribute('data-soc')){
+        var sk = t.getAttribute('data-soc');
+        STORE.social[sk] = String(t.value || '');
+        pendSet('social', sk, String(t.value || ''));
+        markPendBtn('social', sk);
+        renderFooter();
+        saveSoon();
+        return;
+      }
       if (t.hasAttribute('data-tkey')){
         STORE.text[t.getAttribute('data-tkey')] = String(t.value || '');
+        pendSet('text', t.getAttribute('data-tkey'), String(t.value || ''));
+        markPendBtn('text', t.getAttribute('data-tkey'));
         applyText();
         clearTimeout(textTimer);
         textTimer = setTimeout(function(){
@@ -4143,6 +4366,8 @@ html.no-intro .intro{display:none}
       }
       if (t.hasAttribute('data-fkey')){
         var fk = t.getAttribute('data-fkey');
+        pendSet('footer', fk, String(t.value || ''));
+        markPendBtn('footer', fk);
         if (fk === 'delivery' || fk === 'payment'){
           STORE.footer[fk] = String(t.value || '').split('\n').map(function(x){ return x.trim(); }).filter(Boolean);
         } else {
@@ -4154,11 +4379,14 @@ html.no-intro .intro{display:none}
       }
       if (t.hasAttribute('data-scope')){
         var key = t.getAttribute('data-key');
+        pendSet('store', key, String(t.value || ''));
+        markPendBtn('store', key);
         if (key === 'brand') STORE.brand = t.value.trim() || 'HABEB STORE';
         else if (key === 'brandAr') STORE.brandAr = t.value;
         else if (key === 'whatsapp') STORE.whatsapp = digitsOf(t.value);
         else if (key === 'freeShip') STORE.freeShip = Math.max(0, Math.round(toNum(t.value)));
         else if (key === 'retDays') STORE.retDays = Math.max(0, Math.round(toNum(t.value)));
+        else if (key === 'introMs') STORE.introMs = Math.min(60000, Math.max(0, Math.round(toNum(t.value) * 1000)));
         else if (key === 'railMs'){ STORE.railMs = Math.max(0, Math.round(toNum(t.value))); railAutoStart(); }
         applyBrand();
         renderFooter();
@@ -4268,6 +4496,8 @@ html.no-intro .intro{display:none}
       if (pid) bgLoad(t, pid);
     });
     elAdmin.addEventListener('click', function(e){
+      var pub = e.target.closest('[data-pubk]');
+      if (pub){ publishField(pub.getAttribute('data-pubk'), pub.getAttribute('data-pubv'), pub); return; }
       var btn = e.target.closest('[data-act2]');
       if (!btn) return;
       var act = btn.getAttribute('data-act2');
