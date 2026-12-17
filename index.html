@@ -451,6 +451,10 @@ footer{background:var(--ink);color:#EDE6DB;padding:24px 0 18px;margin-top:0}
 .inst .inst-go{flex:0 0 auto;height:34px;padding:0 16px;border:0;border-radius:11px;background:#FFF7F1;color:#17130F;
   font-family:inherit;font-size:12px;font-weight:800}
 .inst .inst-x{flex:0 0 auto;width:28px;height:28px;border:0;background:none;color:#FFF7F1;opacity:.6;padding:0;font-size:16px;line-height:1}
+.vpend{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;padding:7px 9px;
+  border:1px dashed var(--line);border-radius:10px;background:#FFF9F4}
+.vpend[hidden]{display:none}
+.vpend-n{font-size:10.5px;font-weight:700;color:var(--ink-2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
 .mrow:first-of-type{border-top:0}
 .mthumb{flex:0 0 auto;width:34px;height:34px;border-radius:8px;overflow:hidden;background:#F1EADD;display:grid;place-items:center}
@@ -2937,7 +2941,8 @@ html.no-intro .intro{display:none}
   function mediaEditorHTML(p){
     var list = mediaOf(p);
     var cntTxt = !list.length ? 'مفيش عناصر لسه' : (list.length === 1 ? 'عنصر واحد' : list.length + ' عناصر');
-    var h = '<p class="adm-sec-h" style="margin-top:10px">معرض القطعة <em>' + cntTxt + '</em></p>'
+    var h = '<div data-mwrap="' + esc(p.id) + '">'
+      + '<p class="adm-sec-h" style="margin-top:10px">معرض القطعة <em>' + cntTxt + '</em></p>'
       + '<p class="adm-help" style="margin:0 0 6px">أول عنصر هو اللي بيظهر على السلك وفي الكارت. الصور بتتشال خلفيتها، والفيديو بيتخزن زي ما هو.</p>';
     list.forEach(function(m, i){
       h += '<div class="mrow">'
@@ -2958,7 +2963,13 @@ html.no-intro .intro{display:none}
       + '<label class="fld"><span>أو رابط فيديو</span><input type="url" inputmode="url" dir="ltr" placeholder="https://..." data-murl="vid"></label>'
       + '</div>'
       + '<div class="pacts"><button class="mini" type="button" data-act2="m-addimg" data-rid="' + esc(p.id) + '">أضف الصورة</button>'
-      + '<button class="mini" type="button" data-act2="m-addvid" data-rid="' + esc(p.id) + '">أضف الفيديو</button></div>';
+      + '<button class="mini" type="button" data-act2="m-addvid" data-rid="' + esc(p.id) + '">أضف الفيديو</button></div>'
+      + '<div class="vpend" data-vpend="' + esc(p.id) + '" hidden>'
+      +   '<span class="vpend-n" data-vname="' + esc(p.id) + '"></span>'
+      +   '<span class="rrow-b"><button class="mini" type="button" data-act2="v-add" data-rid="' + esc(p.id) + '">أضف الفيديو للمعرض</button>'
+      +   '<button class="mini danger" type="button" data-act2="v-cancel" data-rid="' + esc(p.id) + '">امسح</button></span>'
+      + '</div>'
+      + '</div>';
     return h;
   }
 
@@ -3195,6 +3206,7 @@ html.no-intro .intro{display:none}
      شيل خلفية الصورة في المتصفح (canvas + flood fill من الحواف)
      ============================================================ */
   var BG = {};
+  var VPEND = {};   /* فيديو مستني يتأكد قبل ما يتضاف للمعرض */
 
   function bgProcess(pid){
     var st = BG[pid];
@@ -3940,12 +3952,15 @@ html.no-intro .intro{display:none}
         }
         var vr = new FileReader();
         vr.onload = function(){
-          var vm = mediaOf(vp).slice();
-          vm.push({ t: 'vid', src: String(vr.result) });
-          vp.media = vm; syncMedia(vp);
-          refreshStore(); renderAdmin(); saveNow();
-          toast('الفيديو اتضاف للمعرض');
+          VPEND[pid] = { src: String(vr.result), name: vf.name || 'فيديو', size: vf.size };
+          var vbox = card.querySelector('[data-vpend="' + pid + '"]');
+          var vname = card.querySelector('[data-vname="' + pid + '"]');
+          var vsz = vf.size >= 1048576 ? ((vf.size / 1048576).toFixed(1) + ' ميجا') : (Math.max(1, Math.round(vf.size / 1024)) + ' كيلو');
+          if (vname) vname.textContent = 'جاهز: ' + (vf.name || 'فيديو') + ' · ' + vsz;
+          if (vbox) vbox.hidden = false;
+          toast('الفيديو جاهز — دوس أضف الفيديو للمعرض');
         };
+        vr.onerror = function(){ toast('مش عارف أفتح الفيديو ده، جرّب ملف تاني'); };
         vr.readAsDataURL(vf);
         t.value = '';
         return;
@@ -3960,17 +3975,22 @@ html.no-intro .intro{display:none}
             var MAXW = 900;
             var nw = img.naturalWidth || img.width, nh = img.naturalHeight || img.height;
             var sc = Math.min(1, MAXW / nw);
-            BG[pid] = { img: img, w: Math.max(1, Math.round(nw * sc)), h: Math.max(1, Math.round(nh * sc)), tol: 24 };
-            var res = bgProcess(pid);
-            var im2 = mediaOf(ip).slice();
-            im2.push({ t: 'img', src: res ? res.url : img.src });
-            ip.media = im2; syncMedia(ip);
-            refreshStore(); renderAdmin(); saveNow();
-            toast(res && res.cleared ? 'الصورة اتضافت (كانت متقصوصة أصلاً)' : ('الصورة اتضافت — اتشال ' + Math.round((res ? res.cut : 0) * 100) + '% من الخلفية'));
+            BG[pid] = { img: img, w: Math.max(1, Math.round(nw * sc)), h: Math.max(1, Math.round(nh * sc)), tol: 24, mode: 'media' };
+            var wrap = card.querySelector('[data-mwrap="' + pid + '"]');
+            var box = card.querySelector('.bgrem[data-bgid="' + pid + '"]');
+            if (box && wrap){
+              if (!box.__home) box.__home = box.parentNode;
+              var anchor = wrap.querySelector('label.fld');
+              wrap.insertBefore(box, anchor || wrap.firstChild);
+              box.hidden = false;
+            }
+            bgPreview(pid);
+            toast('بص على المعاينة، وبعد كده دوس احفظ الصورة');
           };
           img.onerror = function(){ toast('مش عارف أقرا الصورة دي، جرّب صورة تانية'); };
           img.src = ir.result;
         };
+        ir.onerror = function(){ toast('مش عارف أفتح الملف ده، جرّب صورة تانية'); };
         ir.readAsDataURL(inf);
         t.value = '';
         return;
@@ -4009,6 +4029,23 @@ html.no-intro .intro{display:none}
         }
         p.media = mm; syncMedia(p);
         refreshStore(); renderAdmin(); saveNow();
+      }
+      else if (act === 'v-add' || act === 'v-cancel'){
+        if (!p) return;
+        var vp2 = VPEND[p.id];
+        if (act === 'v-cancel'){
+          delete VPEND[p.id];
+          var vb2 = pc ? pc.querySelector('[data-vpend="' + p.id + '"]') : null;
+          if (vb2) vb2.hidden = true;
+          return;
+        }
+        if (!vp2){ toast('مفيش فيديو جاهز — اختار ملف الأول'); return; }
+        var vm2 = mediaOf(p).slice();
+        vm2.push({ t: 'vid', src: vp2.src });
+        p.media = vm2; syncMedia(p);
+        delete VPEND[p.id];
+        refreshStore(); renderAdmin(); saveNow();
+        toast('الفيديو اتضاف للمعرض');
       }
       else if (act === 'm-addimg' || act === 'm-addvid'){
         if (!p) return;
@@ -4052,6 +4089,17 @@ html.no-intro .intro{display:none}
         var bid = btn.getAttribute('data-bgid');
         var st = BG[bid], bp = byId(bid);
         if (!st || !bp || !st.out){ toast('مفيش صورة جاهزة'); return; }
+        if (st.mode === 'media'){
+          var gm = mediaOf(bp).slice();
+          gm.push({ t: 'img', src: st.out });
+          bp.media = gm; syncMedia(bp);
+          st.mode = 'main';
+          var mbox = document.querySelector('.bgrem[data-bgid="' + bid + '"]');
+          if (mbox && mbox.__home){ mbox.__home.appendChild(mbox); mbox.hidden = true; }
+          refreshStore(); renderAdmin(); saveNow();
+          toast('اتضافت للمعرض');
+          return;
+        }
         if (st.pct < 0.02 || st.pct > 0.985){
           if (!window.confirm('النتيجة مش واضحة (' + Math.round(st.pct * 100) + '% بس اللي اتشال). تحفظها زي ما هي؟')) return;
         }
@@ -4065,6 +4113,17 @@ html.no-intro .intro{display:none}
         var bid2 = btn.getAttribute('data-bgid');
         var st2 = BG[bid2], bp2 = byId(bid2);
         if (!st2 || !bp2){ toast('مفيش صورة أصلية'); return; }
+        if (st2.mode === 'media'){
+          var gm2 = mediaOf(bp2).slice();
+          gm2.push({ t: 'img', src: st2.orig });
+          bp2.media = gm2; syncMedia(bp2);
+          st2.mode = 'main';
+          var mbox2 = document.querySelector('.bgrem[data-bgid="' + bid2 + '"]');
+          if (mbox2 && mbox2.__home){ mbox2.__home.appendChild(mbox2); mbox2.hidden = true; }
+          refreshStore(); renderAdmin(); saveNow();
+          toast('اتضافت للمعرض زي ما هي');
+          return;
+        }
         bp2.img = st2.orig;
         refreshStore();
         renderAdmin();
