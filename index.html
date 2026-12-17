@@ -1621,8 +1621,9 @@ html.no-intro .intro{display:none}
   }
 
   /* ---------- persistence ---------- */
-  var saveTimer = null, saveWarned = false;
+  var saveTimer = null, saveWarned = false, lsReadDone = false;
   function saveNow(t){
+    if (!lsReadDone) return;   /* مفيش كتابة قبل ما نقرا المحفوظ */
     try {
       var snap = snapshot();
       if (t) snap.t = t;
@@ -1886,6 +1887,10 @@ html.no-intro .intro{display:none}
   }
   var IMG_TOKEN = '~embed';
 
+  /* القطع اللي سجلها في الداتابيز فيه علامة ~embed وإحنا مش عندنا صورتها على الجهاز ده.
+     دول بنسيب العلامة بتاعتهم زي ما هي عند النشر، عشان صورة جهاز تاني متضيعش. */
+  var TOKEN_KEEP = {};
+
   /* صور الملف الأصلي — دي بس اللي بتتحول لعلامة ~embed عشان الداتابيز تفضل خفيفة.
      أي صورة هو رفعها بتطلع للداتابيز كاملة، فبتظهر على كل الأجهزة. */
   var BAKED_IMG = {};
@@ -1914,6 +1919,15 @@ html.no-intro .intro{display:none}
     if (Array.isArray(o.media)) o.media = o.media.map(function(m){
       return { t: m.t, src: (m.t === 'img' && isDataImg(m.src) && BAKED_IMG[m.src]) ? IMG_TOKEN : m.src };
     });
+    /* الجهاز ده مش عنده الصورة، بس سجل الداتابيز كان فيه علامة — منمسحهاش */
+    var keep = TOKEN_KEEP[o.id] || null;
+    if (keep){
+      if (!o.img && keep.img) o.img = IMG_TOKEN;
+      if (!o.img2 && keep.img2) o.img2 = IMG_TOKEN;
+      if ((!Array.isArray(o.media) || !o.media.length) && keep.media && keep.media.length){
+        o.media = keep.media.map(function(m){ return { t: m.t, src: m.src }; });
+      }
+    }
     return o;
   }
 
@@ -1928,19 +1942,33 @@ html.no-intro .intro{display:none}
       if (ph && ph[k]) return ph[k];
       return '';
     };
-    if (o.img === IMG_TOKEN) o.img = pick('img');
-    if (o.img2 === IMG_TOKEN) o.img2 = pick('img2');
+    if (o.img === IMG_TOKEN){
+      o.img = pick('img');
+      if (!o.img){ TOKEN_KEEP[o.id] = TOKEN_KEEP[o.id] || {}; TOKEN_KEEP[o.id].img = 1; }
+    }
+    if (o.img2 === IMG_TOKEN){
+      o.img2 = pick('img2');
+      if (!o.img2){ TOKEN_KEEP[o.id] = TOKEN_KEEP[o.id] || {}; TOKEN_KEEP[o.id].img2 = 1; }
+    }
     if (o.img == null) o.img = pick('img');
     if (o.img2 == null) o.img2 = pick('img2');
     if (Array.isArray(o.media)){
-      var seen = 0;
+      var seen = 0, hadTok = 0;
+      var rawMedia = o.media.slice();
       o.media = o.media.map(function(m){
         if (m && m.t === 'img' && m.src === IMG_TOKEN){
           seen++;
-          return { t: 'img', src: seen === 1 ? pick('img') : (seen === 2 ? pick('img2') : '') };
+          var got = seen === 1 ? pick('img') : (seen === 2 ? pick('img2') : '');
+          if (!got) hadTok++;
+          return { t: 'img', src: got || '' };
         }
         return m;
       }).filter(function(m){ return m && m.src && m.src !== IMG_TOKEN; });
+      if (hadTok){
+        TOKEN_KEEP[o.id] = TOKEN_KEEP[o.id] || {};
+        TOKEN_KEEP[o.id].media = rawMedia.filter(function(m){ return m && m.src === IMG_TOKEN; })
+          .map(function(m){ return { t: m.t === 'vid' ? 'vid' : 'img', src: IMG_TOKEN }; });
+      }
       if (!o.media.length && ph && Array.isArray(ph.media) && ph.media.length){
         o.media = ph.media.map(function(m){ return { t: m.t === 'vid' ? 'vid' : 'img', src: m.src }; });
       }
@@ -3695,6 +3723,7 @@ html.no-intro .intro{display:none}
     var baked = null, saved = null, bakedEl = document.getElementById('kheet-baked');
     if (bakedEl){ try { baked = JSON.parse(bakedEl.textContent || 'null'); } catch (e) { baked = null; } }
     try { var raw = localStorage.getItem(LS_KEY); if (raw) saved = JSON.parse(raw); } catch (e) { saved = null; }
+    lsReadDone = true;   /* خلاص قريت المحفوظ — من هنا ينفع نكتب */
 
     var chosen = null;
     if (baked && saved) chosen = (toNum(baked.t) >= toNum(saved.t)) ? baked : saved;
@@ -4255,6 +4284,9 @@ html.no-intro .intro{display:none}
         if (!p) return;
         p.img = '';
         p.img2 = '';
+        if (p.media) delete p.media;
+        delete TOKEN_KEEP[p.id];
+        if (PHOTOS[p.id]){ delete PHOTOS[p.id]; photosSave(); }
         refreshStore();
         renderAdmin();
         saveNow();
