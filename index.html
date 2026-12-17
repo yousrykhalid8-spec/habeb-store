@@ -395,6 +395,7 @@ footer{background:var(--ink);color:#EDE6DB;padding:24px 0 18px;margin-top:0}
 .adm-card h3{margin:0 0 10px;font-family:"NSS",sans-serif;font-size:12.5px;font-weight:800;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .adm-card h3 em{font-style:normal;font-size:10.5px;font-weight:600;color:var(--muted)}
 /* ---------- اللوحة: كل مجموعة بقت بلوك بيتفتح ويتقفل ---------- */
+.dbpend{margin:0 0 10px;padding:9px 11px;border:1px solid var(--accent);border-radius:11px;background:#FFF6F0;color:var(--ink)}
 .adm-acc{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:11px;overflow:hidden}
 .adm-acc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:9px;padding:12px 13px;
   font-family:"NSS",sans-serif;font-size:12.5px;font-weight:800;color:var(--ink);
@@ -1455,6 +1456,30 @@ html.no-intro .intro{display:none}
   /* نسخة أصلية من الكاتالوج اللي جوه الملف + صور القطع المدمجة (عشان الداتابيز تفضل خفيفة) */
   var SEED = snapshot();
   var EMBED = {};
+  /* مخزن تاني للصور اللي هو رفعها — عشان لو السنابشوت الأساسي اتغيّر أو اتمسح، الصور تفضل موجودة */
+  var PHOTO_KEY = 'kheet:photos:v1';
+  var PHOTOS = {};
+  function photosLoad(){
+    try {
+      var raw = localStorage.getItem(PHOTO_KEY);
+      if (raw){ var o = JSON.parse(raw); if (o && typeof o === 'object') PHOTOS = o; }
+    } catch (e) { PHOTOS = {}; }
+  }
+  function photosSave(){ try { localStorage.setItem(PHOTO_KEY, JSON.stringify(PHOTOS)); } catch (e) {} }
+  function photoRemember(p){
+    if (!p || !p.id) return;
+    var imgs = (Array.isArray(p.media) ? p.media : []).filter(function(m){ return m && isDataImg(m.src); });
+    if (!isDataImg(p.img) && !isDataImg(p.img2) && !imgs.length) return;
+    var rec = { img: isDataImg(p.img) ? p.img : '', img2: isDataImg(p.img2) ? p.img2 : '' };
+    if (imgs.length) rec.media = imgs.map(function(m){ return { t: m.t === 'vid' ? 'vid' : 'img', src: m.src }; });
+    var old = PHOTOS[p.id];
+    if (old && old.img === rec.img && old.img2 === rec.img2) return;
+    PHOTOS[p.id] = rec;
+    photosSave();
+  }
+  function photosRememberAll(){
+    PRODUCTS.forEach(photoRemember);
+  }
   function refreshEmbed(){
     EMBED = {};
     PRODUCTS.forEach(function(p){ EMBED[p.id] = { img: p.img || '', img2: p.img2 || '' }; });
@@ -1581,7 +1606,15 @@ html.no-intro .intro{display:none}
     if (Array.isArray(d.products) && d.products.length){
       PRODUCTS.length = 0;
       d.products.forEach(function(p){
-        PRODUCTS.push(normalizeProduct(unpackImg(p)));
+        var np = normalizeProduct(unpackImg(p));
+        /* لو السجل وصل من غير صورة، صورة الملف الأصلية متضيعش */
+        var bb = BAKED_BY_ID[np.id];
+        if (bb && !np.img && !np.img2 && !(Array.isArray(np.media) && np.media.length)){
+          np.img = bb.img || '';
+          np.img2 = bb.img2 || '';
+          if (bb.media.length) np.media = bb.media.map(function(m){ return { t: m.t, src: m.src }; });
+        }
+        PRODUCTS.push(np);
       });
     }
     if (Array.isArray(d.looks)) LOOKS = d.looks.map(normalizeLook);
@@ -1594,6 +1627,7 @@ html.no-intro .intro{display:none}
       var snap = snapshot();
       if (t) snap.t = t;
       localStorage.setItem(LS_KEY, JSON.stringify(snap));
+      photosRememberAll();
     } catch (e) {
       if (!saveWarned){
         saveWarned = true;
@@ -1855,16 +1889,20 @@ html.no-intro .intro{display:none}
   /* صور الملف الأصلي — دي بس اللي بتتحول لعلامة ~embed عشان الداتابيز تفضل خفيفة.
      أي صورة هو رفعها بتطلع للداتابيز كاملة، فبتظهر على كل الأجهزة. */
   var BAKED_IMG = {};
+  var BAKED_BY_ID = {};
   function buildBakedMap(){
     BAKED_IMG = {};
+    BAKED_BY_ID = {};
     var list = (SEED && Array.isArray(SEED.products)) ? SEED.products : [];
     list.forEach(function(p){
-      if (!p) return;
-      if (isDataImg(p.img)) BAKED_IMG[p.img] = 1;
-      if (isDataImg(p.img2)) BAKED_IMG[p.img2] = 1;
+      if (!p || !p.id) return;
+      var rec = { img: '', img2: '', media: [] };
+      if (isDataImg(p.img)){ BAKED_IMG[p.img] = 1; rec.img = p.img; }
+      if (isDataImg(p.img2)){ BAKED_IMG[p.img2] = 1; rec.img2 = p.img2; }
       (Array.isArray(p.media) ? p.media : []).forEach(function(m){
-        if (m && isDataImg(m.src)) BAKED_IMG[m.src] = 1;
+        if (m && isDataImg(m.src)){ BAKED_IMG[m.src] = 1; rec.media.push({ t: m.t === 'vid' ? 'vid' : 'img', src: m.src }); }
       });
+      if (rec.img || rec.img2 || rec.media.length) BAKED_BY_ID[p.id] = rec;
     });
   }
 
@@ -1884,19 +1922,28 @@ html.no-intro .intro{display:none}
     var o = {}, k;
     for (k in p) if (Object.prototype.hasOwnProperty.call(p, k)) o[k] = p[k];
     var e = EMBED[o.id] || null;
-    if (o.img === IMG_TOKEN) o.img = e ? e.img : '';
-    if (o.img2 === IMG_TOKEN) o.img2 = e ? e.img2 : '';
-    if (o.img == null) o.img = e ? e.img : '';
-    if (o.img2 == null) o.img2 = e ? e.img2 : '';
+    var ph = PHOTOS[o.id] || null;
+    var pick = function(k){
+      if (e && e[k]) return e[k];
+      if (ph && ph[k]) return ph[k];
+      return '';
+    };
+    if (o.img === IMG_TOKEN) o.img = pick('img');
+    if (o.img2 === IMG_TOKEN) o.img2 = pick('img2');
+    if (o.img == null) o.img = pick('img');
+    if (o.img2 == null) o.img2 = pick('img2');
     if (Array.isArray(o.media)){
       var seen = 0;
       o.media = o.media.map(function(m){
         if (m && m.t === 'img' && m.src === IMG_TOKEN){
           seen++;
-          return { t: 'img', src: (e ? (seen === 1 ? e.img : (seen === 2 ? e.img2 : '')) : '') || '' };
+          return { t: 'img', src: seen === 1 ? pick('img') : (seen === 2 ? pick('img2') : '') };
         }
         return m;
       }).filter(function(m){ return m && m.src && m.src !== IMG_TOKEN; });
+      if (!o.media.length && ph && Array.isArray(ph.media) && ph.media.length){
+        o.media = ph.media.map(function(m){ return { t: m.t === 'vid' ? 'vid' : 'img', src: m.src }; });
+      }
     }
     return o;
   }
@@ -1931,6 +1978,8 @@ html.no-intro .intro{display:none}
       DB.checked = true;
       DB.lastSave = Date.now();
       DB.lastKB = size;
+      DB.pending = 0;
+      if (elAdmin && elAdmin.classList.contains('open')) renderAdmin();
       dbStatus();
       if (DB.queued){ DB.queued = false; dbPushCatalog(); }
       if (done) done(true, { size: size });
@@ -1986,6 +2035,16 @@ html.no-intro .intro{display:none}
       if (remote && remote.products && remote.products.length){
         DB.loadedRemote = true;
         applyData(remote);
+        DB.pending = 0;
+        (remote.products || []).forEach(function(rp){
+          if (!rp || !rp.id) return;
+          var tok = (rp.img === IMG_TOKEN) || (rp.img2 === IMG_TOKEN) ||
+            (Array.isArray(rp.media) && rp.media.some(function(m){ return m && m.src === IMG_TOKEN; }));
+          if (!tok) return;
+          var lp = byId(String(rp.id));
+          if (!lp) return;
+          if ((isDataImg(lp.img) && !BAKED_IMG[lp.img]) || (isDataImg(lp.img2) && !BAKED_IMG[lp.img2])) DB.pending++;
+        });
         try { saveNow(remote.t || Date.now()); } catch (e) {}
         rebuildAll();
         if (elAdmin && elAdmin.classList.contains('open')) renderAdmin();
@@ -3247,6 +3306,7 @@ html.no-intro .intro{display:none}
     var keep = elAdmBody.scrollTop;
     elAdmBody.innerHTML = '<div class="wrap2">'
       + '<div class="dbstat" id="dbStat"></div>'
+      + (DB.pending ? '<p class="adm-help dbpend">فيه ' + DB.pending + ' قطعة صورها على الجهاز ده لسه مش مرفوعة للداتابيز — دوس «نشر القطعة» وهي تظهر على كل الأجهزة.</p>' : '')
       + accHTML('auth', 'الحساب', authCardHTML())
       + accHTML('orders', 'الأوردرات', ordersCardHTML())
       + accHTML('store', 'بيانات المتجر', storeCardHTML())
@@ -3321,6 +3381,7 @@ html.no-intro .intro{display:none}
   function delProduct(p){
     if (p && Array.isArray(STORE.railIds)) STORE.railIds = STORE.railIds.filter(function(x){ return x !== p.id; });
     if (!p) return;
+    if (PHOTOS[p.id]){ delete PHOTOS[p.id]; photosSave(); }
     if (PRODUCTS.length <= 1){ toast('لازم تفضل قطعة واحدة على الأقل'); return; }
     if (!window.confirm('تمسح "' + p.name + '"؟')) return;
     PRODUCTS.splice(PRODUCTS.indexOf(p), 1);
@@ -3630,6 +3691,7 @@ html.no-intro .intro{display:none}
   /* ---------- boot ---------- */
   (function boot(){
 
+    photosLoad();
     var baked = null, saved = null, bakedEl = document.getElementById('kheet-baked');
     if (bakedEl){ try { baked = JSON.parse(bakedEl.textContent || 'null'); } catch (e) { baked = null; } }
     try { var raw = localStorage.getItem(LS_KEY); if (raw) saved = JSON.parse(raw); } catch (e) { saved = null; }
