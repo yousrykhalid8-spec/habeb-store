@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F3EC">
-<meta name="habeb-build" content="2026-12-17.9">
+<meta name="habeb-build" content="2026-12-18.1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2715%27%20fill%3D%27%2317130F%27%2F%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23FFF7F1%27%20stroke-width%3D%273.2%27%20stroke-linecap%3D%27round%27%20transform%3D%27translate%284.7%2C4.7%29%20scale%282.27%29%27%3E%3Cpath%20d%3D%27M4.4%205V19M10.4%205V19M4.4%2012H10.4M19.8%208.4C19.8%206%2017.8%204.8%2015.6%204.8C13.4%204.8%2011.6%206%2011.6%208.2C11.6%2010%2012.8%2011%2015%2011.8C17.4%2012.7%2019.8%2013.6%2019.8%2015.8C19.8%2018%2017.8%2019.2%2015.6%2019.2C13.4%2019.2%2011.4%2018%2011.4%2015.6%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <title>HABEB STORE | هدوم شتوية</title>
 <!--
@@ -420,6 +420,10 @@ footer{background:var(--ink);color:#EDE6DB;padding:24px 0 18px;margin-top:0}
   color:var(--ink-2);display:grid;place-items:center;text-decoration:none}
 .soc-a svg{width:17px;height:17px;display:block}
 .soc-a:active{opacity:.8}
+.errrow{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-top:1px solid var(--line);font-size:11px;line-height:1.6}
+.errrow:first-child{border-top:0}
+.errrow b{font-weight:800;font-size:11px}
+.errrow span{color:var(--ink-2);word-break:break-word}
 .ordacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
 .ordacts .mini{height:31px;padding:0 13px;font-size:11px}
 .ochip{display:inline-flex;align-items:center;align-self:flex-start;height:21px;padding:0 9px;margin-bottom:3px;
@@ -1820,7 +1824,7 @@ html.no-intro .intro{display:none}
      ============================================================ */
   var FB_KEY = 'AIzaSyBNtYI4X3Ccs5ohTNXGmLoMzrgtcWx8bf8';   /* مفتاح الويب بتاع مشروع فايربيس (مش سر) */
 
-  var BUILD = '2026-12-17.9';   /* بيتغير مع كل نسخة — الصفحة بتقارنه باللي على السيرفر */
+  var BUILD = '2026-12-18.1';   /* بيتغير مع كل نسخة — الصفحة بتقارنه باللي على السيرفر */
   var DB = {
     base: 'https://habeb-2a788-default-rtdb.firebaseio.com',
     products: '/store/products.json',
@@ -2009,6 +2013,7 @@ html.no-intro .intro{display:none}
   function explainFail(err){
     if (err && (err.code === 'NO_TOKEN' || err.code === 'REFRESH_FAILED')){
       var m0 = dbErrMsg(err);
+      logErr('db', m0);
       showDbErr(m0);
       forceRelogin();
       return Promise.resolve(m0);
@@ -2018,24 +2023,28 @@ html.no-intro .intro{display:none}
         err.tokenState = 'valid';
         err.who = (u && u.email) || auth.email;
         var m1 = dbErrMsg(err);
+        logErr('db', m1);
         showDbErr(m1);
         return m1;
       }, function(e2){
         if (e2 && e2.network){
           err.tokenState = 'unknown';
           var m3 = dbErrMsg(err);
+          logErr('db', m3);
           showDbErr(m3);
           return m3;
         }
         err.tokenState = 'invalid';
         err.tokenWhy = (e2 && e2.message) ? String(e2.message) : '';
         var m2 = dbErrMsg(err);
+        logErr('db', m2);
         showDbErr(m2);
         forceRelogin();
         return m2;
       });
     }
     var mx = dbErrMsg(err);
+    logErr('db', mx);
     showDbErr(mx);
     return Promise.resolve(mx);
   }
@@ -2554,6 +2563,67 @@ html.no-intro .intro{display:none}
     window.addEventListener('focus', function(){ clearTimeout(buildTimer); buildTimer = setTimeout(buildCheck, 1500); });
   }
 
+  /* ---------- سجل الأخطاء: آخر المشاكل اللي حصلت على الجهاز ده ---------- */
+  var ERR_KEY = 'habeb:errors';
+  var ERRS = [];
+  var ERR_LABELS = { db: 'كتابة في الداتابيز', img: 'صورة أو فيديو', login: 'دخول', script: 'خطأ في الصفحة', other: 'حاجة تانية' };
+
+  function errsLoad(){
+    try { var a = JSON.parse(localStorage.getItem(ERR_KEY) || '[]'); if (Array.isArray(a)) ERRS = a.slice(0, 40); }
+    catch (e) { ERRS = []; }
+  }
+  function errsSave(){ try { localStorage.setItem(ERR_KEY, JSON.stringify(ERRS.slice(0, 40))); } catch (e) {} }
+
+  function logErr(kind, msg){
+    var line = String(msg == null ? '' : msg).replace(/\s+/g, ' ').trim().slice(0, 180);
+    if (!line) return;
+    var last = ERRS[0];
+    if (last && last.kind === kind && last.msg === line && (Date.now() - toNum(last.ts)) < 8000) return;  /* نفس الحاجة مش بتتكرر */
+    ERRS.unshift({ ts: Date.now(), kind: kind, msg: line });
+    ERRS = ERRS.slice(0, 40);
+    errsSave();
+    var c = document.getElementById('errCount');
+    if (c) c.textContent = ERRS.length ? (ERRS.length + ' خطأ') : '';
+    var box = document.getElementById('errList');
+    if (box) box.innerHTML = errsListHTML();
+    var clr = document.getElementById('errClear');
+    if (clr) clr.hidden = !ERRS.length;
+  }
+
+  function failImg(msg){ logErr('img', msg); toast(msg); }
+
+  function errsListHTML(){
+    if (!ERRS.length) return '<p class="adm-help">مفيش أخطاء مسجلة.</p>';
+    return ERRS.map(function(e){
+      return '<div class="errrow"><b>' + esc(ordClock(toNum(e.ts))) + ' · ' + esc(ERR_LABELS[e.kind] || ERR_LABELS.other) + '</b>'
+        + '<span>' + esc(e.msg) + '</span></div>';
+    }).join('');
+  }
+
+  function errorsCardHTML(){
+    return '<div class="adm-card">'
+      + '<h3>الأخطاء</h3>'
+      + '<p class="adm-help" id="errCount" style="margin:0 0 6px">' + (ERRS.length ? (ERRS.length + ' خطأ') : '') + '</p>'
+      + '<p class="adm-help" style="margin:0 0 9px">آخر المشاكل اللي حصلت على الجهاز ده — الوقت، ونوع المشكلة، والسبب في سطر.</p>'
+      + '<div id="errList">' + errsListHTML() + '</div>'
+      + '<div class="ordbar">'
+      + '<button class="mini" type="button" data-act2="err-refresh">تحديث</button>'
+      + '<button class="mini danger" type="button" id="errClear" data-act2="err-clear"' + (ERRS.length ? '' : ' hidden') + '>امسح السجل</button>'
+      + '</div>'
+      + '</div>';
+  }
+
+  /* أخطاء الصفحة نفسها بتتسجل هنا كمان */
+  window.addEventListener('error', function(e){
+    if (!e) return;
+    var where = e.filename ? (' · ' + String(e.filename).split('/').pop() + ':' + (e.lineno || 0)) : '';
+    logErr('script', (e.message || 'خطأ غير معروف') + where);
+  });
+  window.addEventListener('unhandledrejection', function(e){
+    var r = e && e.reason;
+    logErr('script', (r && (r.message || r)) || 'وعد مرفوض');
+  });
+
   /* ---------- الأوردرات ---------- */
   var PENDING_KEY = 'kheet:orders:pending';
   var ordersCache = null;
@@ -2752,7 +2822,7 @@ html.no-intro .intro{display:none}
     /* ١) مفيش توكن محفوظ أصلاً */
     if (!auth.idToken && !auth.refreshToken){
       var m0 = 'مفيش توكن خالص' + pathBit + ' — مفيش أي دخول محفوظ على الجهاز ده — لازم تدخل تاني';
-      showDbErr(m0); forceRelogin(); done(m0);
+      logErr('db', m0); showDbErr(m0); forceRelogin(); done(m0);
       return;
     }
 
@@ -2760,7 +2830,7 @@ html.no-intro .intro{display:none}
       var len = String(tok || '').length;
       if (!len){
         var mz = 'التوكن فاضي' + pathBit + ' — مفيش أي توكن اتبعت — لازم تدخل تاني';
-        showDbErr(mz); forceRelogin(); done(mz);
+        logErr('db', mz); showDbErr(mz); forceRelogin(); done(mz);
         return;
       }
       var url = DB.base + path + '?auth=' + encodeURIComponent(tok);
@@ -2780,17 +2850,17 @@ html.no-intro .intro{display:none}
             var m1 = 'مرفوض (' + r.status + ')' + pathBit + ' — التوكن اتبعت (' + len + ' حرف) وفايربيس قابله للحساب '
               + isoLtr((u && u.email) || auth.email || '؟') + ' — رد فايربيس: ' + isoLtr(body)
               + ' — يعني التوكن سليم والقواعد هي اللي رافضة الكتابة';
-            showDbErr(m1); done(m1);
+            logErr('db', m1); showDbErr(m1); done(m1);
           }, function(e2){
             if (e2 && e2.network){
               var m4 = 'مرفوض (' + r.status + ')' + pathBit + ' — التوكن اتبعت (' + len + ' حرف) — رد فايربيس: ' + isoLtr(body)
                 + ' — ومعرفتش أتحقق من التوكن (النت)';
-              showDbErr(m4); done(m4);
+              logErr('db', m4); showDbErr(m4); done(m4);
               return;
             }
             var m2 = 'مرفوض (' + r.status + ')' + pathBit + ' — التوكن اتبعت (' + len + ' حرف) بس فايربيس مش قابله ('
               + isoLtr((e2 && e2.message) || '') + ') — رد فايربيس: ' + isoLtr(body) + ' — لازم تدخل تاني';
-            showDbErr(m2); forceRelogin(); done(m2);
+            logErr('db', m2); showDbErr(m2); forceRelogin(); done(m2);
           });
         });
       }, function(errN){
@@ -2801,7 +2871,7 @@ html.no-intro .intro{display:none}
       var m3 = (err && err.code === 'REFRESH_FAILED')
         ? 'التوكن خلص وتجديده فشل' + (err.why ? ' (' + isoLtr(err.why) + ')' : '') + pathBit + ' — مفيش حاجة اتبعتت — لازم تدخل تاني'
         : 'مفيش توكن صالح' + pathBit + ' — مفيش حاجة اتبعتت — لازم تدخل تاني';
-      showDbErr(m3); forceRelogin(); done(m3);
+      logErr('db', m3); showDbErr(m3); forceRelogin(); done(m3);
     });
   }
 
@@ -2868,7 +2938,9 @@ html.no-intro .intro{display:none}
       var b = document.getElementById('authBtn');
       if (b) b.disabled = false;
       var m = document.getElementById('authMsg');
-      if (m) m.textContent = authError(err && err.message);
+      var em1 = authError(err && err.message);
+      logErr('login', em1);
+      if (m) m.textContent = em1;
       dbStatus();
     });
   }
@@ -4006,6 +4078,7 @@ html.no-intro .intro{display:none}
       + (DB.pending ? '<p class="adm-help dbpend">فيه ' + DB.pending + ' قطعة صورها على الجهاز ده لسه مش مرفوعة للداتابيز — دوس «نشر القطعة» وهي تظهر على كل الأجهزة.</p>' : '')
       + accHTML('auth', 'الحساب', authCardHTML())
       + accHTML('orders', 'الأوردرات', ordersCardHTML())
+      + accHTML('errors', 'الأخطاء', errorsCardHTML())
       + accHTML('store', 'بيانات المتجر', storeCardHTML())
       + accHTML('rail', 'السلك', railCardHTML())
       + accHTML('footer', 'كلام الفوتر', footerCardHTML())
@@ -4293,10 +4366,10 @@ html.no-intro .intro{display:none}
         bgPreview(pid);
         input.value = '';
       };
-      img.onerror = function(){ toast('مش عارف أقرا الصورة دي، جرّب صورة تانية'); };
+      img.onerror = function(){ failImg('مش عارف أقرا الصورة دي، جرّب صورة تانية'); };
       img.src = reader.result;
     };
-    reader.onerror = function(){ toast('مش عارف أقرا الملف ده'); };
+    reader.onerror = function(){ failImg('مش عارف أقرا الملف ده'); };
     reader.readAsDataURL(f);
   }
 
@@ -4332,13 +4405,13 @@ html.no-intro .intro{display:none}
           saveNow();
           toast('الصورة اتصغّرت لـ ' + cw + '×' + ch + ' واتحفظت');
         } catch (err) {
-          toast('مش عارف أظبط الصورة دي، جرّب صورة تانية');
+          failImg('مش عارف أظبط الصورة دي، جرّب صورة تانية');
         }
       };
-      img.onerror = function(){ toast('مش عارف أقرا الصورة دي، جرّب صورة تانية'); };
+      img.onerror = function(){ failImg('مش عارف أقرا الصورة دي، جرّب صورة تانية'); };
       img.src = reader.result;
     };
-    reader.onerror = function(){ toast('مش عارف أقرا الملف ده'); };
+    reader.onerror = function(){ failImg('مش عارف أقرا الملف ده'); };
     reader.readAsDataURL(f);
   }
 
@@ -4392,7 +4465,9 @@ html.no-intro .intro{display:none}
     }, function(err){
       if (pw) pw.value = '';
       if (btn) btn.disabled = false;
-      if (msg) msg.textContent = authError(err && err.message);
+      var em2 = authError(err && err.message);
+      logErr('login', em2);
+      if (msg) msg.textContent = em2;
       dbStatus();
     });
   }
@@ -4426,6 +4501,7 @@ html.no-intro .intro{display:none}
 
     photosLoad();
     pendLoad();
+    errsLoad();
     var baked = null, saved = null, bakedEl = document.getElementById('kheet-baked');
     if (bakedEl){ try { baked = JSON.parse(bakedEl.textContent || 'null'); } catch (e) { baked = null; } }
     try { var raw = localStorage.getItem(LS_KEY); if (raw) saved = JSON.parse(raw); } catch (e) { saved = null; }
@@ -4978,7 +5054,7 @@ html.no-intro .intro{display:none}
           if (vbox) vbox.hidden = false;
           toast('الفيديو جاهز — دوس أضف الفيديو للمعرض');
         };
-        vr.onerror = function(){ toast('مش عارف أفتح الفيديو ده، جرّب ملف تاني'); };
+        vr.onerror = function(){ failImg('مش عارف أفتح الفيديو ده، جرّب ملف تاني'); };
         vr.readAsDataURL(vf);
         t.value = '';
         return;
@@ -5004,10 +5080,10 @@ html.no-intro .intro{display:none}
             bgPreview(pid);
             toast('بص على المعاينة، وبعد كده دوس احفظ الصورة');
           };
-          img.onerror = function(){ toast('مش عارف أقرا الصورة دي، جرّب صورة تانية'); };
+          img.onerror = function(){ failImg('مش عارف أقرا الصورة دي، جرّب صورة تانية'); };
           img.src = ir.result;
         };
-        ir.onerror = function(){ toast('مش عارف أفتح الملف ده، جرّب صورة تانية'); };
+        ir.onerror = function(){ failImg('مش عارف أفتح الملف ده، جرّب صورة تانية'); };
         ir.readAsDataURL(inf);
         t.value = '';
         return;
@@ -5226,6 +5302,14 @@ html.no-intro .intro{display:none}
           btn.textContent = 'امسح كل الأوردرات';
           explainFail(err).then(function(m){ toast(m, 12000); });
         });
+      }
+      else if (act === 'err-refresh') renderAdmin();
+      else if (act === 'err-clear'){
+        if (!window.confirm('تمسح سجل الأخطاء كله؟')) return;
+        ERRS = [];
+        errsSave();
+        renderAdmin();
+        toast('السجل اتمسح');
       }
       else if (act === 'test-write') testWrite(btn);
       else if (act === 'login') doLogin();
